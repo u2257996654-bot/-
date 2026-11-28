@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src https://*.supabase.co https://telegram.org; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0b0e13">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap">
@@ -807,6 +808,8 @@ async function api(action, p = {}, ms) {
       const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-init-data": tg.initData }, body, signal: ac.signal });
       const j = await r.json().catch(() => ({}));
       if (r.status >= 500 && i < N - 1) { last = new Error(j.error || r.status); await sleep(400 * (i + 1)); continue; }
+      if (j.error === "verify") toast("Открой чат с ботом, отправь /start и пройди проверку");
+      else if (j.error === "not_connected") toast("Сначала подключи бота: Telegram → Business → Чат-боты");
       if (!r.ok) throw Object.assign(new Error(j.error || r.status), { final: true });
       return j;
     } catch (e) { last = e; if (e && e.final) throw e; if (i < N - 1) await sleep(400 * (i + 1)); }
@@ -855,6 +858,11 @@ function nav() { const cur = S.tab === "set" ? "prof" : S.tab; $("#nv").innerHTM
 const prem = u => u.premium ? `<span class="pill ac">Premium</span>` : `<span class="pill">Free</span>`;
 const sk = n => Array.from({ length: n }, () => `<div class="sk" style="height:76px;margin-bottom:10px"></div>`).join("");
 
+/* без подключённого бота открыт только архив: команды закрыты замком */
+const vLocked = (view, title) => () => {
+  const m = S.me; if (!m || m.user.admin || (m.stats && m.stats.connected > 0)) return view();
+  return `<div class="top"><h1>${title}</h1></div><section class="card hero in" style="text-align:center"><div style="font-size:42px">🔒</div><div class="big" style="font-size:22px;margin-top:6px">Сначала подключи бота</div><div class="mu" style="margin-top:8px">Пока бот не подключён, открыт только архив. Команды и ИИ включатся сразу после подключения.</div><div class="mu sm" style="margin-top:12px">Настройки Telegram → Business → Чат-боты → добавь этого бота.</div><button class="btn" data-a="tab" data-k="chats">Открыть архив</button></section>`;
+};
 function vHome() {
   if (!S.me) return `<div class="top"><h1>ZetGram</h1></div>${sk(3)}`;
   const { user: u, stats: st, recent_deleted: rd } = S.me, on = st.connected > 0 && u.antidelete;
@@ -932,7 +940,7 @@ function vProf() {
 
 function render() {
   nav();
-  const f = { home: vHome, chats: vChats, set: vSet, prof: vProf, cmds: vCmds, cases: vCases }[S.tab];
+  const f = { home: vHome, chats: vChats, set: vSet, prof: vProf, cmds: vLocked(vCmds, "Команды"), cases: vCases }[S.tab];
   const a = $("#app"), st = a.scrollTop;
   a.innerHTML = f(); a.scrollTop = st;
 }

@@ -808,6 +808,13 @@ canvas.zk-in{position:absolute;left:0;right:0;bottom:0;top:0;width:100%;height:1
 .zk-ry,.zk-st{display:none!important}
 .cso-bg{filter:blur(10px);-webkit-mask-image:radial-gradient(circle,rgba(0,0,0,.55) 0,transparent 30%);mask-image:radial-gradient(circle,rgba(0,0,0,.55) 0,transparent 30%)}
 .cso-art.go .zk-bl{filter:blur(18px)}
+
+.cso-fly{position:absolute;left:52%;top:50%;width:0;height:0;pointer-events:none;perspective:900px;z-index:6}
+.cso-fi{position:absolute;left:0;top:0;opacity:0;will-change:transform}
+.cso-fs{rotate:0 1 0 0deg;translate:0 0;transform-style:preserve-3d;animation:fsSpin 1.35s linear infinite paused,fsBob 1.5s ease-in-out infinite alternate;animation-play-state:running}
+.cso-fi .cso-ti{filter:drop-shadow(0 8px 14px rgba(0,0,0,.45)) drop-shadow(0 0 12px color-mix(in srgb,var(--rc) 60%,transparent));backface-visibility:visible}
+@keyframes fsSpin{from{rotate:0 1 0 0deg}to{rotate:0 1 0 360deg}}
+@keyframes fsBob{from{translate:0 -4px}to{translate:0 5px}}
 /* платёжное окно использует карточный сундук */
 .cso-art .zs{width:100%;margin:0}
 .cso-art.s1 .zs-c{animation:zkr1 .46s ease-in-out infinite}
@@ -2273,6 +2280,27 @@ function csRays(cv, col) {
     requestAnimationFrame(frame);
   })();
 }
+
+/* призы вылетают из открытого кейса по дуге и начинают крутиться, потом выстраиваются в рулетку */
+function csTile(o, d) { const p = (o.tiers.find(t => t.d === d) || { p: 30 }).p, rc = RAR(p)[1]; return `<div class="cso-ti" style="--rc:${rc}"><b>${d > 0 ? d : "—"}</b><span>${d > 0 ? plural(d, ["день", "дня", "дней"]) : "пусто"}</span></div>`; }
+function csFly(art, o) {
+  const host = document.createElement("div"); host.className = "cso-fly"; art.appendChild(host);
+  const pool = [...new Set(o.tiers.map(t => t.d))], n = 9, items = [];
+  for (let i = 0; i < n; i++) items.push(i === 4 ? o.d : pool[(i * 3 + 1) % pool.length]);
+  items.forEach((d, i) => {
+    const e = document.createElement("div"); e.className = "cso-fi"; e.innerHTML = `<div class="cso-fs">${csTile(o, d)}</div>`; host.appendChild(e);
+    const k = i / (n - 1), ang = (-76 + 152 * k) * Math.PI / 180 + (Math.random() - .5) * .18, dist = 120 + Math.random() * 90 + (1 - Math.abs(k - .5) * 2) * 40;
+    const dx = Math.sin(ang) * dist * 1.55, up = -(Math.cos(ang) * dist * .75 + 70 + Math.random() * 30), rot = (i % 2 ? -1 : 1) * (200 + Math.random() * 300), dur = 1050 + Math.random() * 350, dl = i * 60;
+    e.animate([
+      { transform: "translate(-50%,-50%) translate(0px,40px) scale(.1) rotate(0deg)", opacity: 0, offset: 0 },
+      { opacity: 1, offset: .1 },
+      { transform: `translate(-50%,-50%) translate(${dx * .72}px,${up}px) scale(.82) rotate(${rot * .75}deg)`, opacity: 1, offset: .5, easing: "cubic-bezier(.35,0,.65,1)" },
+      { transform: `translate(-50%,-50%) translate(${dx}px,${up + 34}px) scale(.74) rotate(${rot}deg)`, opacity: 1, offset: 1 }
+    ], { duration: dur, delay: dl, easing: "cubic-bezier(.12,.75,.3,1)", fill: "forwards" });
+    const sp = e.querySelector(".cso-fs"); sp.style.animationDelay = (dl + dur * .45) + "ms, " + (Math.random() * 600) + "ms";
+  });
+  return host;
+}
 function zkRays(id) {
   let h = 7; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const R = () => (h = (h * 1664525 + 1013904223) >>> 0) / 4294967296, base = [-86, -76, -66, -56, -46, -36, -26, -12, 10, 27, 37, 47, 57, 67, 77, 87];
@@ -2377,7 +2405,10 @@ async function csPlay(o) { // o: {id, name, tiers, d, demo, until}
   for (let i = 0; i < 8; i++) setTimeout(() => hap(i > 5 ? "heavy" : "medium"), i * 140);
   await sleepMs(950);
   art.classList.remove("s2"); art.classList.add("go"); fl.classList.add("on"); csRays(art.querySelector(".zk-cv"), c); hap("heavy");
+  await sleepMs(650);
+  const fly = csFly(art, o); hap("medium");
   await sleepMs(2000);
+  fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: "forwards" }); await sleepMs(240);
 
   const N = 54, WIN = 46, tiles = [], top = o.tiers.reduce((m, t) => t.d > m.d ? t : m, o.tiers[0]);
   for (let i = 0; i < N; i++) tiles.push(i === WIN ? o.d : (i === WIN + 1 || i === WIN - 2) && Math.random() < .5 ? top.d : csPickTier(o.tiers).d);

@@ -209,6 +209,10 @@ h1{font-size:28px;line-height:1.1;font-weight:600;letter-spacing:-.03em}
 .aps{flex:none;border:1px solid var(--bd);border-radius:99px;padding:3px 9px;font-size:12px;text-align:center}
 .vt{margin-top:8px;padding-top:7px;border-top:1px dashed var(--bd);font-size:13.5px}
 .vt .vtt{white-space:pre-wrap;word-break:break-word}
+.vt .vtk{opacity:.6;font-weight:600}
+.ownb{display:flex;align-items:center;gap:8px;margin:2px 0 12px;padding:10px 12px;border-radius:14px;background:rgba(127,127,127,.14);border:1px solid var(--bd);font-size:13px;line-height:1.3}
+.ownb b{font-weight:650}
+body.ar-only #nv{display:none}
 .mt{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .mb{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;background:rgba(127,127,127,.18);font-size:12.5px;font-weight:500;color:inherit}
 .mb svg{width:14px;height:14px}
@@ -988,10 +992,10 @@ async function api(action, p = {}, ms) {
 function demo(a, p) {
   const now = Date.now(), M = (i, t, o = {}) => ({ id: i, chat_id: 9, from_id: o.me ? 1 : 9, from_name: o.me ? "Демо" : "Алина", type: o.ty || "text", text: t, message_id: i, reply: o.rp || null, edits: o.ed || [], reactions: o.rx || [], deleted_at: o.del ? new Date(now - 36e5).toISOString() : null, sent_at: new Date(now - (60 - i) * 6e5).toISOString() });
   if (a === "me") return { user: { id: 1, name: "Демо", username: "demo", premium: false, trial_used: false, antidelete: true, notify: true, retention_days: 30, admin: false }, stats: { archive: 1284, deleted: 37, ai_today: 3, ai_limit: 20, connected: 1 }, plans: { 50: 10, 75: 15, 150: 30 }, recent_deleted: [{ id: 3, chat_id: 9, chat_name: "Алина", from_name: "Алина", text: "Привет! Короче, я сегодня освобожусь пораньше", deleted_at: new Date(now - 36e5).toISOString() }, { id: 4, chat_id: 8, chat_name: "Макс", from_name: "Макс", text: "скинь адрес ещё раз", deleted_at: new Date(now - 9e6).toISOString() }] };
-  if (a === "chats") return { chats: [{ chat_id: 9, chat_name: "Алина", username: "alina", cur: 42, best: 60, cnt: 842, deleted_cnt: 12, last_at: new Date(now - 3e5).toISOString() }, { chat_id: 8, chat_name: "Макс", username: "max", cur: 7, best: 12, at_risk: true, cnt: 301, deleted_cnt: 0, last_at: new Date(now - 9e6).toISOString() }, { chat_id: 7, chat_name: "Мама", username: null, cnt: 128, deleted_cnt: 2, last_at: new Date(now - 864e5).toISOString() }] };
+  if (a === "chats" || a === "admin_chats") return { chats: [{ chat_id: 9, chat_name: "Алина", username: "alina", cur: 42, best: 60, cnt: 842, deleted_cnt: 12, last_at: new Date(now - 3e5).toISOString() }, { chat_id: 8, chat_name: "Макс", username: "max", cur: 7, best: 12, at_risk: true, cnt: 301, deleted_cnt: 0, last_at: new Date(now - 9e6).toISOString() }, { chat_id: 7, chat_name: "Мама", username: null, cnt: 128, deleted_cnt: 2, last_at: new Date(now - 864e5).toISOString() }] };
   if (a === "messages" || a === "admin_messages") {
     const rp = (id, n, t, y) => ({ m: id, n, t, y });
-    let L = [M(1, "Хорошо", { me: 1 }), M(2, "Встретимся в семь у метро", {}), M(3, "Нормально, а у тебя?", { me: 1, ed: ["Норм, а у тебя?"], rx: [{ e: "❤️", u: 9 }] }), M(4, "Привет! Как дела? Короче, я сегодня освобожусь пораньше, если что, пиши, заберу тебя по дороге и поедем вместе", {}), M(5, "Ладно, ладно", { me: 1, rp: rp(2, "Алина", "Встретимся в семь у метро", "text") }), M(6, "Только давай без опозданий, как в прошлый раз 😄", { rx: [{ e: "🔥", u: 1 }, { e: "😂", u: 1 }, { e: "😂", u: 9 }] }), M(7, "", { ty: "photo" }), M(8, "Смотри, какой закат вчера был 😍", {}), M(9, "Красота!", { me: 1, rp: rp(7, "Алина", "", "photo") }), M(10, "", { ty: "photo", me: 1 }), M(11, "Да, сейчас гляну", { me: 1, rx: [{ e: "👍", u: 9 }] }), M(12, "Ты видел это?", { del: 1 })];
+    let L = [M(1, "Хорошо", { me: 1 }), M(2, "Встретимся в семь у метро", {}), M(3, "Нормально, а у тебя?", { me: 1, ed: ["Норм, а у тебя?"], rx: [{ e: "❤️", u: 9 }] }), M(4, "Привет! Как дела? Короче, я сегодня освобожусь пораньше, если что, пиши, заберу тебя по дороге и поедем вместе", {}), M(9, "", { ty: "animation" }), M(5, "Ладно, ладно", { me: 1, rp: rp(2, "Алина", "Встретимся в семь у метро", "text") }), M(6, "Только давай без опозданий, как в прошлый раз 😄", { rx: [{ e: "🔥", u: 1 }, { e: "😂", u: 1 }, { e: "😂", u: 9 }] }), M(7, "", { ty: "photo" }), M(8, "Смотри, какой закат вчера был 😍", {}), M(9, "Красота!", { me: 1, rp: rp(7, "Алина", "", "photo") }), M(10, "", { ty: "photo", me: 1 }), M(11, "Да, сейчас гляну", { me: 1, rx: [{ e: "👍", u: 9 }] }), M(12, "Ты видел это?", { del: 1 })];
     if (p.q) L = L.filter(x => (x.text || "").toLowerCase().includes(String(p.q).toLowerCase()));
     if (p.after) L = [];
     return { more: false, moreNew: false, messages: L.reverse() };
@@ -999,7 +1003,7 @@ function demo(a, p) {
   if (a === "media_ai") return { text: "Голосовое: «Привет, я задержусь минут на десять, начинайте без меня»." };
   if (a === "peer_check") return { ok: true, score: 52, thin: false, verdict: { title: "Высокий риск", tip: "Есть явные признаки обмана. Ничего не отправляй и перепроверь человека другим способом." }, bad: ["просит код из СМС", "ссылка на сайт-двойник банка", "написал первым, а вы ему ни разу не отвечали"], good: ["общение длится 40 дн."], era: "2024", ai: { risk: 48, type: "фишинг", why: "просит данные карты под предлогом возврата" }, st: { peer: 32, mine: 6, links: 4, files: 0, deleted: 3, edited: 1 } };
   if (a === "msg_delete") return { ok: true, deleted: (p.ids || []).length, ids: p.ids || [] };
-  if (a === "voice_text") return { text: "Привет! Короче, я сегодня освобожусь пораньше, давай встретимся в семь у метро." };
+  if (a === "voice_text") return { text: (p && p.id === 9) ? "Рыжий кот в очках печатает на ноутбуке и кивает. Надпись: «Всё под контролем»." : "Привет! Короче, я сегодня освобожусь пораньше, давай встретимся в семь у метро." };
   if (a === "media") { const h = (p.id * 67) % 360; return { kind: "image", src: "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${h},70%,28%)"/><stop offset=".62" stop-color="hsl(${(h + 40) % 360},85%,58%)"/><stop offset="1" stop-color="hsl(${h},60%,14%)"/></linearGradient></defs><rect width="480" height="320" fill="url(#g)"/><circle cx="330" cy="190" r="46" fill="hsl(${(h + 60) % 360},95%,78%)"/><path d="M0 250 120 200 220 240 340 190 480 250V320H0Z" fill="hsl(${h},50%,10%)"/></svg>`) }; }
   if (a === "chat_info") return { owner: { id: 1, name: "Демо", username: "demo" }, peer: { id: 9, name: "Алина", username: "alina" } };
   if (a === "peer_info") return { ok: true, photo: null, profile: { first_name: "Алина", username: "alina", bio: "Дизайнер. Пишу редко, отвечаю быстро.", birthdate: { day: 14, month: 3, year: 1998 } }, stats: { total: 842, mine: 410, theirs: 432, deleted: 12, edited: 7, media: 96, first_at: new Date(now - 4e10).toISOString(), last_at: new Date(now - 3e5).toISOString() }, flags: { mute: false, nomute: false } };
@@ -1049,8 +1053,14 @@ function vHome() {
     : `<div class="card empty in"><b>Пока пусто</b>Когда собеседник удалит сообщение, оно появится здесь.</div>`}`;
 }
 
+const AR = (() => { try { const q = new URLSearchParams(location.search), sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.hash.slice(1)).get("tgWebAppStartParam") || "", m = /^ar_(\d{3,15})$/.exec(sp), v = q.get("ar") || (m && m[1]) || ""; return /^\d{3,15}$/.test(v) ? { id: +v, n: String(q.get("n") || "").slice(0, 40) } : null; } catch (e) { return null; } })();
+function openAr() {
+  if (!AR) return false;
+  if (!(DEMO || (S.me && S.me.user && S.me.user.admin))) { try { toast("Нет доступа"); } catch (e) {} return false; }
+  S.arDeep = true; S.arName = AR.n; document.body.classList.add("ar-only"); A.owner({ id: AR.id }); return true;
+}
 function vChats() {
-  const head = `<div class="top"><h1>Чаты</h1>${S.owner ? `<button class="pill" data-a="ownback">${ic("back", 14)} Назад</button>` : ""}</div>`;
+  const head = `<div class="top"><h1>${S.arDeep ? "Архив" : "Чаты"}</h1>${S.owner ? `<button class="pill" data-a="ownback">${ic("back", 14)} ${S.arDeep ? "Закрыть" : "Назад"}</button>` : ""}</div>${S.arDeep && S.owner ? `<div class="ownb"><span>🔒</span><div>Архив пользователя <b>${esc(S.arName || "ID " + S.owner)}</b> · ID ${S.owner}<br><span class="mu sm">Только просмотр: ничего нельзя изменить или удалить</span></div></div>` : ""}`;
   const seg = ""; // общий список «Все пользователи» убран: чужой архив открывается только из профиля человека
   if (!S.chats) return head + seg + sk(5);
   const q = S.q.trim().toLowerCase();
@@ -1415,7 +1425,8 @@ function closeChat() { ctxClose(); lbClose(); S.selm = false; S.sel = new Set();
 
 /* ═══ медиа: очередь загрузок, кэш, плееры, автоматическая расшифровка ═══ */
 const MEDIA = new Set(["photo", "video_note", "video", "animation", "sticker", "voice", "audio"]);
-const VTYPES = new Set(["voice", "audio", "video_note", "video"]);
+const VTYPES = new Set(["voice", "audio", "video_note", "video", "animation"]);
+const vtBox = (id, t) => `<div class="vtt">${t === "animation" ? '<b class="vtk">GIF · </b>' : ""}${esc(VT[id])}</div>`;
 const VT = load("vt") || {};   // готовые расшифровки живут и между запусками: повторное открытие чата показывает текст сразу
 let vtSave = 0;
 const vtPersist = () => { clearTimeout(vtSave); vtSave = setTimeout(() => { const k = Object.keys(VT); if (k.length > 400) k.slice(0, k.length - 400).forEach(x => delete VT[x]); save("vt", VT); }, 600); };
@@ -1425,7 +1436,7 @@ function mediaHtml(m) {
   let h = "";
   if (m.type === "document") h += `<div class="fcard"><i>${ic("file", 18)}</i><div class="g"><b>Файл</b><span class="mu sm" style="display:block">Сохранится в чат с ботом</span></div><button class="mb" data-a="msave" data-id="${m.id}">${ic("share")}Сохранить</button></div>`;
   else if (MEDIA.has(m.type)) h += `<div class="am${m.type === "sticker" ? " stk" : ""}" data-id="${m.id}" data-t="${m.type}"><div class="sk" style="height:${m.type === "video_note" ? 210 : m.type === "sticker" ? 150 : ["voice", "audio"].includes(m.type) ? 40 : 120}px"></div></div>`;
-  if (VTYPES.has(m.type)) h += `<div class="vt" data-id="${m.id}">${VT[m.id] !== undefined ? `<div class="vtt">${esc(VT[m.id])}</div>` : '<span class="mu sm">Расшифровываю…</span>'}</div>`;
+  if (VTYPES.has(m.type)) h += `<div class="vt" data-id="${m.id}">${VT[m.id] !== undefined ? vtBox(m.id, m.type) : `<span class="mu sm">${m.type === "animation" ? "Расшифровываю GIF…" : "Расшифровываю…"}</span>`}</div>`;
   return h;
 }
 let mio, vio;
@@ -1455,12 +1466,13 @@ const VBUSY = new Set();
 async function loadVoice(n) {
   if (!n || VBUSY.has(n.dataset.id)) return;
   const id = n.dataset.id; VBUSY.add(id);
-  n.innerHTML = '<span class="mu sm">Расшифровываю…</span>';
+  const vtype = ($(`.am[data-id="${id}"]`) || {}).dataset ? $(`.am[data-id="${id}"]`).dataset.t : "";
+  n.innerHTML = `<span class="mu sm">${vtype === "animation" ? "Расшифровываю GIF…" : "Расшифровываю…"}</span>`;
   let html;
   try {
     const r = await api("voice_text", { id: +id, ...(S.owner ? { owner_id: S.owner } : {}) }, 90000);
     VT[id] = r.text || "Речи не найдено"; vtPersist();
-    html = `<div class="vtt">${esc(VT[id])}</div>`;
+    html = vtBox(id, vtype);
   } catch (e) {
     const c = String(e && e.message || e);
     html = `<button class="rt" data-a="vtext" data-id="${id}">Не расшифровалось, повторить</button><div class="mu sm">${esc(/limit/i.test(c) ? "Лимит ИИ на сегодня исчерпан" : /premium/i.test(c) ? "Расшифровка доступна в Premium" : /too_big/i.test(c) ? "Файл слишком большой для сервиса распознавания. Для скачивания файлов свыше 20 МБ нужен локальный Telegram Bot API." : c.slice(0, 120))}</div>`;
@@ -1785,6 +1797,7 @@ async function refreshMe() {
   if (S.me && S.me.stats && (S.me.stats.archive == null || S.me.stats.deleted == null) && meTry++ < 4) setTimeout(() => refreshMe().catch(() => {}), 3000);
 }
 async function loadChats() {
+  if (S.owner) return;
   S.cerr = false;
   try { const r = await api("chats"); S.chats = r.chats || []; S.capprox = !!r.approx; save("chats", S.chats); } catch (e) { S.cerr = true; if (!S.chats) S.chats = []; }
   if (S.tab === "chats" && !S.admin) { render(); }
@@ -1931,7 +1944,7 @@ const A = {
   reload: () => { S.chats = null; S.cerr = false; render(); loadChats(); },
   uprof: d => userProfile(+d.id, d.n, d.u),
   owner: async d => { unsheet(); S.tab = "chats"; S.admin = false; S.owner = +d.id; S.chats = null; render(); try { const r = await api("admin_chats", { owner_id: S.owner }); S.chats = r.chats || []; } catch (e) { S.chats = []; } render(); },
-  ownback: () => { S.owner = null; S.chats = load("chats"); S.tab = "prof"; render(); },
+  ownback: () => { if (S.arDeep) { try { tg.close(); } catch (e) {} if (DEMO) { S.arDeep = false; document.body.classList.remove("ar-only"); } } S.owner = null; S.chats = load("chats"); S.tab = "prof"; render(); },
   tog: async d => { const u = S.me.user; u[d.k] = !u[d.k]; render(); hap(); try { await api("settings", { [d.k]: u[d.k] }); save("me", S.me); } catch (e) { u[d.k] = !u[d.k]; render(); toast("Настройка не сохранилась"); } },
   theme: d => { localStorage.setItem("zg:theme", d.k); applyTheme(); render(); hap(); },
   exp: async () => { try { await api("export"); toast("Файл отправлен в чат с ботом"); hap("medium"); } catch (e) { toast("Не удалось собрать файл"); } },
@@ -2516,7 +2529,7 @@ document.addEventListener("keydown", e => { if ($("#lb.on")) { if (e.key === "Es
   applyTheme(); try { tg.onEvent && tg.onEvent("themeChanged", () => { applyTheme(); }); } catch (e) {}
   S.me = DEMO ? null : load("me"); S.chats = DEMO ? null : load("chats");
   render();
-  refreshMe().then(loadChats).catch(retry);
+  refreshMe().then(() => { if (!openAr()) loadChats(); }).catch(retry);
 })();
 </script>
 </body>

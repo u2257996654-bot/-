@@ -804,12 +804,12 @@ canvas.zk-in{position:absolute;left:0;right:0;bottom:0;top:0;width:100%;height:1
 .cso-art.go .zk-fl{opacity:1;filter:blur(4px) brightness(1.25)}
 .cso-art.go .zk-in{animation:zkin .9s ease-out both}
 
-.zk-cv{position:absolute;left:-58%;top:-70.9%;width:220%;aspect-ratio:4/3;pointer-events:none;mix-blend-mode:screen}
+.zk-cv{position:absolute;left:-58%;top:-70.9%;width:220%;aspect-ratio:4/3;pointer-events:none;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to bottom,#000 68%,rgba(0,0,0,.5) 76%,transparent 86%);mask-image:linear-gradient(to bottom,#000 68%,rgba(0,0,0,.5) 76%,transparent 86%)}
 .zk-ry,.zk-st{display:none!important}
 .cso-bg{filter:blur(10px);-webkit-mask-image:radial-gradient(circle,rgba(0,0,0,.55) 0,transparent 30%);mask-image:radial-gradient(circle,rgba(0,0,0,.55) 0,transparent 30%)}
 .cso-art.go .zk-bl{filter:blur(18px)}
 
-.cso-fly{position:absolute;left:52%;top:50%;width:0;height:0;pointer-events:none;perspective:900px;z-index:6}
+.cso-fly{position:absolute;left:50%;top:56%;width:0;height:0;pointer-events:none;perspective:900px;z-index:6}
 .cso-fi{position:absolute;left:0;top:0;opacity:0;will-change:transform}
 .cso-fs{rotate:0 1 0 0deg;translate:0 0;transform-style:preserve-3d;animation:fsSpin 1.35s linear infinite paused,fsBob 1.5s ease-in-out infinite alternate;animation-play-state:running}
 .cso-fi .cso-ti{filter:drop-shadow(0 8px 14px rgba(0,0,0,.45)) drop-shadow(0 0 12px color-mix(in srgb,var(--rc) 60%,transparent));backface-visibility:visible}
@@ -2214,36 +2214,45 @@ function zcFilter(id) {
 /* ящик для экрана открытия: 4 кадра (закрыт → крышка → открыт → вспышка) того же арта; падает сверху, трясётся, открывается */
 
 /* внутренность сундука: стенки, дно, кромка с толщиной, свет снизу — рисуется один раз в canvas, объём даёт перспектива */
-const ZQ = { A: [75, 238], B: [705, 234], C: [894, 144], D: [264, 147] };
+const ZQ = { A: [64, 239], B: [708, 233], C: [898, 172], D: [254, 178] };
 function zkInterior(cv) {
   if (!cv) return; const g = cv.getContext("2d"), W = cv.width, H = cv.height; g.clearRect(0, 0, W, H);
-  const { A, B, C, D } = ZQ, mv = (p, dx, dy) => [p[0] + dx, p[1] + dy];
-  const a = mv(A, 30, -17), b = mv(B, -26, -15), c = mv(C, -24, 15), d = mv(D, 30, 14);
+  const { A, B, C, D } = ZQ, u = [B[0] - A[0], B[1] - A[1]], v = [C[0] - B[0], C[1] - B[1]];
+  const P = (p, su, sv) => [p[0] + u[0] * su + v[0] * sv, p[1] + u[1] * su + v[1] * sv];
+  const a = P(A, .03, .13), b = P(B, -.026, .13), c = P(C, -.026, -.12), d = P(D, .03, -.12);
   const path = pts => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); };
   let seed = 11; const R = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-  // кромка стенок (верхняя грань толщиной в стенку)
-  path([A, B, C, D]); let rg = g.createLinearGradient(0, D[1], 0, A[1]); rg.addColorStop(0, "#a07bff"); rg.addColorStop(.5, "#7a49e8"); rg.addColorStop(1, "#5a2fc0"); g.fillStyle = rg; g.fill();
-  g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 2.2; g.stroke();
-  // полость
+  const e = [d[0], a[1] + (b[1] - a[1]) * ((d[0] - a[0]) / (b[0] - a[0]))]; // низ угла между стенками на линии переднего борта
+  // 1. верхняя грань стенок (кромка) — металл с лёгким градиентом и фаской
+  path([A, B, C, D]); let rg = g.createLinearGradient(0, D[1], 0, A[1]); rg.addColorStop(0, "#b49aff"); rg.addColorStop(.55, "#7d52ee"); rg.addColorStop(1, "#6a3fd2"); g.fillStyle = rg; g.fill();
+  g.lineJoin = "round"; g.strokeStyle = "rgba(255,255,255,.65)"; g.lineWidth = 2; g.stroke();
+  // 2. полость
   g.save(); path([a, b, c, d]); g.clip();
-  const cx = (a[0] + b[0] + c[0] + d[0]) / 4, cy = (a[1] + b[1] + c[1] + d[1]) / 4 - 4, h = 130;
-  // дно — самое яркое место: свет идёт отсюда
-  let fg = g.createRadialGradient(cx, cy + 10, 6, cx, cy + 10, 300); fg.addColorStop(0, "#ffffff"); fg.addColorStop(.18, "#f1dcff"); fg.addColorStop(.45, "#b283ff"); fg.addColorStop(1, "#4a22a0"); g.fillStyle = fg; g.fillRect(0, 0, W, H);
-  // задняя стенка: внизу освещена дном, к кромке темнеет
-  path([d, c, mv(c, 0, h), mv(d, 0, h)]); let bw = g.createLinearGradient(0, d[1], 0, d[1] + h); bw.addColorStop(0, "#2b1175"); bw.addColorStop(.32, "#7b46ea"); bw.addColorStop(.7, "#d8bfff"); bw.addColorStop(1, "#ffffff"); g.fillStyle = bw; g.fill();
-  // левая стенка: боком, темнее, светлеет к глубине
-  path([a, d, mv(d, 0, h), mv(a, 0, h * .9)]); let lw = g.createLinearGradient(a[0], 0, d[0], 0); lw.addColorStop(0, "#1d0b50"); lw.addColorStop(1, "#7a48e6"); g.fillStyle = lw; g.fill();
-  path([a, d, mv(d, 0, h), mv(a, 0, h * .9)]); let lv = g.createLinearGradient(0, d[1], 0, d[1] + h); lv.addColorStop(0, "rgba(10,4,30,.35)"); lv.addColorStop(1, "rgba(200,160,255,.4)"); g.fillStyle = lv; g.fill();
+  g.fillStyle = "#0e0526"; g.fillRect(0, 0, W, H);
+  // задняя стенка: вверху у кромки тёмная, к глубине (вниз) освещена источником
+  path([d, c, b, e]); let bw = g.createLinearGradient(0, d[1], 0, a[1] + 6); bw.addColorStop(0, "#0d0430"); bw.addColorStop(.42, "#2c1479"); bw.addColorStop(.82, "#7a4ce8"); bw.addColorStop(1, "#d9c0ff"); g.fillStyle = bw; g.fill();
+  // панели: вертикальные швы и фаски на задней стенке
+  g.lineWidth = 2; for (let i = 1; i < 7; i++) { const x = d[0] + (c[0] - d[0]) * i / 7, y0 = d[1] + (c[1] - d[1]) * i / 7; g.strokeStyle = "rgba(10,2,40,.45)"; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, a[1] + 8); g.stroke(); g.strokeStyle = "rgba(230,205,255,.22)"; g.beginPath(); g.moveTo(x + 2, y0); g.lineTo(x + 2, a[1] + 8); g.stroke(); }
+  // левая стенка: боком к камере, темнее, светлеет к источнику
+  path([a, d, e]); let lw = g.createLinearGradient(d[0], d[1], a[0] + 40, a[1]); lw.addColorStop(0, "#070218"); lw.addColorStop(.55, "#1f0e5a"); lw.addColorStop(1, "#6a3fd8"); g.fillStyle = lw; g.fill();
+  // угол между стенками: тёмная щель и светлый скос
+  g.strokeStyle = "rgba(4,0,18,.75)"; g.lineWidth = 4; g.beginPath(); g.moveTo(d[0], d[1]); g.lineTo(e[0], e[1]); g.stroke();
+  g.strokeStyle = "rgba(210,180,255,.4)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(d[0] + 3, d[1] + 2); g.lineTo(e[0] + 3, e[1]); g.stroke();
   // фактура металла
-  for (let i = 0; i < 900; i++) { g.fillStyle = R() > .5 ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.08)"; g.fillRect(R() * W, R() * H, 1 + R() * 3, 1 + R() * 2); }
-  // ребро между стенками и швы
-  g.strokeStyle = "rgba(0,0,0,.45)"; g.lineWidth = 3; g.beginPath(); g.moveTo(d[0], d[1]); g.lineTo(d[0], d[1] + h); g.stroke();
-  g.strokeStyle = "rgba(220,190,255,.35)"; g.lineWidth = 2; g.beginPath(); g.moveTo(d[0] + 3, d[1] + 4); g.lineTo(c[0], c[1] + 4); g.stroke();
-  // тёплое пятно света на дне
-  g.globalCompositeOperation = "lighter"; let cg = g.createRadialGradient(cx, cy + 20, 4, cx, cy + 20, 210); cg.addColorStop(0, "rgba(255,255,255,.95)"); cg.addColorStop(.35, "rgba(235,205,255,.45)"); cg.addColorStop(1, "rgba(160,110,255,0)"); g.fillStyle = cg; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "source-over";
-  // затенение у краёв (ambient occlusion), даёт глубину
-  g.shadowColor = "rgba(5,0,20,.6)"; g.shadowBlur = 22; g.strokeStyle = "rgba(0,0,0,.01)"; g.lineWidth = 44; path([a, b, c, d]); g.stroke();
+  for (let i = 0; i < 1400; i++) { g.fillStyle = R() > .5 ? "rgba(255,255,255,.045)" : "rgba(0,0,0,.09)"; g.fillRect(R() * W, R() * H, 1 + R() * 3, 1 + R() * 1.5); }
+  // свет из глубины: яркое пятно у переднего борта и мягкий подъём вверх по задней стенке
+  g.globalCompositeOperation = "lighter";
+  const hx = (a[0] + b[0]) / 2 + 40, hy = (a[1] + b[1]) / 2 + 6;
+  let hg = g.createRadialGradient(hx, hy, 2, hx, hy, 330); hg.addColorStop(0, "rgba(255,255,255,.85)"); hg.addColorStop(.2, "rgba(240,215,255,.4)"); hg.addColorStop(.55, "rgba(170,120,255,.12)"); hg.addColorStop(1, "rgba(120,70,255,0)"); g.save(); g.translate(hx, hy); g.scale(1, .38); g.translate(-hx, -hy); g.fillStyle = hg; g.fillRect(0, hy - 400, W, 900); g.restore();
+  g.globalCompositeOperation = "source-over";
+  // затенение: под верхней кромкой и у левой стенки (ambient occlusion)
+  let ao = g.createLinearGradient(0, d[1], 0, d[1] + 30); ao.addColorStop(0, "rgba(2,0,14,.6)"); ao.addColorStop(1, "rgba(2,0,14,0)"); g.fillStyle = ao; g.fillRect(0, d[1] - 4, W, 40);
+  g.shadowColor = "rgba(3,0,16,.7)"; g.shadowBlur = 18; g.strokeStyle = "rgba(0,0,0,.01)"; g.lineWidth = 30; path([a, b, c, d]); g.stroke(); g.shadowBlur = 0;
   g.restore();
+  // 3. свет переливается через передний борт и кромку
+  g.globalCompositeOperation = "lighter"; const sx = (a[0] + b[0]) / 2 + 40; g.save(); g.translate(sx, a[1] + 2); g.scale(1, .12); let sg = g.createRadialGradient(0, 0, 4, 0, 0, 340); sg.addColorStop(0, "rgba(255,245,255,.7)"); sg.addColorStop(.5, "rgba(200,160,255,.25)"); sg.addColorStop(1, "rgba(160,110,255,0)"); g.fillStyle = sg; g.fillRect(-340, -340, 680, 680); g.restore(); g.globalCompositeOperation = "source-over";
+  // 4. внутренний скос кромки: свет снизу подсвечивает внутренние грани
+  g.strokeStyle = "rgba(235,215,255,.55)"; g.lineWidth = 2; g.beginPath(); g.moveTo(d[0], d[1]); g.lineTo(c[0], c[1]); g.stroke(); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(d[0], d[1]); g.stroke();
 }
 /* свет: «объёмные лучи» — яркий проём размывается радиально от источника, лучи получаются сами из формы проёма и теней */
 function csRays(cv, col) {
@@ -2251,7 +2260,7 @@ function csRays(cv, col) {
   const W = cv.width, H = cv.height, g = cv.getContext("2d"), S = document.createElement("canvas"); S.width = W; S.height = H; const sg = S.getContext("2d");
   const m = document.createElement("canvas").getContext("2d"); m.fillStyle = col || "#a78bfa"; const hx = m.fillStyle, cr = parseInt(hx.slice(1, 3), 16) || 160, cgc = parseInt(hx.slice(3, 5), 16) || 140, cb = parseInt(hx.slice(5, 7), 16) || 250;
   const mp = (x, y) => [((x / 960) + .58) / 2.2 * W, ((.3281 + y / 591 * .6157) + .669) / 1.65 * H];
-  const { A, B, C, D } = ZQ, q = [A, B, C, D].map(p => mp(p[0], p[1])), [ox, oy] = mp(485, 185);
+  const { A, B, C, D } = ZQ, q = [A, B, C, D].map(p => mp(p[0], p[1])), [ox, oy] = mp(481, 196);
   const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   const K = 34, t0 = performance.now(); let seed = 5; const R = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
   const bars = Array.from({ length: 80 }, () => ({ x: R(), ph: R() * 6.28, sp: .3 + R() * .9, w: .8 + R() * R() * 4.2, a: .2 + R() * .8 }));
@@ -2272,7 +2281,7 @@ function csRays(cv, col) {
     // радиальное размытие = накопление увеличенных копий от точки источника
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, W, H); g.globalCompositeOperation = "lighter";
     for (let i = 0; i < K; i++) {
-      const f = i / K, sx = 1 + i * .05, sy = 1 + i * .062; g.setTransform(sx, 0, 0, sy, ox * (1 - sx), oy * (1 - sy)); g.globalAlpha = Math.pow(1 - f, 1.5) * .13 * env; g.drawImage(S, 0, 0);
+      const f = i / K, sx = 1 + i * .05, sy = 1 + i * .098; g.setTransform(sx, 0, 0, sy, ox * (1 - sx), oy * (1 - sy)); g.globalAlpha = Math.pow(1 - f, 1.4) * .21 * env; g.drawImage(S, 0, 0);
     }
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-atop";
     const tg = g.createRadialGradient(ox, oy, 4, ox, oy, W * .52); tg.addColorStop(0, "#ffffff"); tg.addColorStop(.22, `rgb(${Math.round(cr + (255 - cr) * .55)},${Math.round(cgc + (255 - cgc) * .55)},${Math.round(cb + (255 - cb) * .55)})`); tg.addColorStop(.6, `rgb(${cr},${cgc},${cb})`); tg.addColorStop(1, `rgb(${cr * .6 | 0},${cgc * .6 | 0},${cb * .7 | 0})`); g.fillStyle = tg; g.fillRect(0, 0, W, H);
@@ -2283,22 +2292,25 @@ function csRays(cv, col) {
 
 /* призы вылетают из открытого кейса по дуге и начинают крутиться, потом выстраиваются в рулетку */
 function csTile(o, d) { const p = (o.tiers.find(t => t.d === d) || { p: 30 }).p, rc = RAR(p)[1]; return `<div class="cso-ti" style="--rc:${rc}"><b>${d > 0 ? d : "—"}</b><span>${d > 0 ? plural(d, ["день", "дня", "дней"]) : "пусто"}</span></div>`; }
-function csFly(art, o) {
+function csFly(art, o) { // иконки призов вылетают из проёма и крутятся по орбите над кейсом (рассчитано на экран телефона)
   const host = document.createElement("div"); host.className = "cso-fly"; art.appendChild(host);
   const pool = [...new Set(o.tiers.map(t => t.d))], n = 9, items = [];
   for (let i = 0; i < n; i++) items.push(i === 4 ? o.d : pool[(i * 3 + 1) % pool.length]);
-  items.forEach((d, i) => {
-    const e = document.createElement("div"); e.className = "cso-fi"; e.innerHTML = `<div class="cso-fs">${csTile(o, d)}</div>`; host.appendChild(e);
-    const k = i / (n - 1), ang = (-76 + 152 * k) * Math.PI / 180 + (Math.random() - .5) * .18, dist = 120 + Math.random() * 90 + (1 - Math.abs(k - .5) * 2) * 40;
-    const dx = Math.sin(ang) * dist * 1.55, up = -(Math.cos(ang) * dist * .75 + 70 + Math.random() * 30), rot = (i % 2 ? -1 : 1) * (200 + Math.random() * 300), dur = 1050 + Math.random() * 350, dl = i * 60;
-    e.animate([
-      { transform: "translate(-50%,-50%) translate(0px,40px) scale(.1) rotate(0deg)", opacity: 0, offset: 0 },
-      { opacity: 1, offset: .1 },
-      { transform: `translate(-50%,-50%) translate(${dx * .72}px,${up}px) scale(.82) rotate(${rot * .75}deg)`, opacity: 1, offset: .5, easing: "cubic-bezier(.35,0,.65,1)" },
-      { transform: `translate(-50%,-50%) translate(${dx}px,${up + 34}px) scale(.74) rotate(${rot}deg)`, opacity: 1, offset: 1 }
-    ], { duration: dur, delay: dl, easing: "cubic-bezier(.12,.75,.3,1)", fill: "forwards" });
-    const sp = e.querySelector(".cso-fs"); sp.style.animationDelay = (dl + dur * .45) + "ms, " + (Math.random() * 600) + "ms";
-  });
+  const aw = Math.min(art.offsetWidth || 340, window.innerWidth), RX = Math.max(96, Math.min(150, aw * .4)), RY = Math.round(RX * .3);
+  const els = items.map((d, i) => { const e = document.createElement("div"); e.className = "cso-fi"; e.innerHTML = `<div class="cso-fs">${csTile(o, d)}</div>`; host.appendChild(e); e.firstChild.style.animationDelay = (Math.random() * 500) + "ms"; return e; });
+  const back = x => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+  const OY = -128, SY = 6, t0 = performance.now();
+  (function frame(now) {
+    if (!host.isConnected) return;
+    const t = (now - t0) / 1000, phi = 3.4 * (t - (1 - Math.exp(-t * 1.2)) / 1.2); // скорость вращения плавно набирается
+    els.forEach((e, i) => {
+      const k = Math.min(1, Math.max(0, (t - i * .07) / 1.0)), em = back(k), a = i / n * Math.PI * 2 + phi, d = (Math.sin(a) + 1) / 2;
+      const x = Math.cos(a) * RX * em, y = SY + (OY - SY) * em + Math.sin(a) * RY * em + Math.sin(t * 2.2 + i) * 3;
+      e.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${((.5 + .42 * d) * Math.min(1, .15 + em)).toFixed(3)})`;
+      e.style.opacity = (Math.min(1, k * 4) * (.6 + .4 * d)).toFixed(2); e.style.zIndex = Math.round(d * 10);
+    });
+    requestAnimationFrame(frame);
+  })(performance.now());
   return host;
 }
 function zkRays(id) {
@@ -2407,7 +2419,7 @@ async function csPlay(o) { // o: {id, name, tiers, d, demo, until}
   art.classList.remove("s2"); art.classList.add("go"); fl.classList.add("on"); csRays(art.querySelector(".zk-cv"), c); hap("heavy");
   await sleepMs(650);
   const fly = csFly(art, o); hap("medium");
-  await sleepMs(2000);
+  await sleepMs(2700);
   fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: "forwards" }); await sleepMs(240);
 
   const N = 54, WIN = 46, tiles = [], top = o.tiers.reduce((m, t) => t.d > m.d ? t : m, o.tiers[0]);

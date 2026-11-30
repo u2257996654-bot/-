@@ -1371,9 +1371,19 @@ async function loadMsgs(mode) { // без аргумента: свежие; true
   const r = S.owner ? await api("admin_messages", { owner_id: S.owner, ...base })
     : await api("messages", { ...base, filter: S.mf === "all" ? undefined : S.mf, q: S.mq || undefined });
   const got = (r.messages || []).slice().reverse();
-  if (newer) { S.msgs = [...S.msgs, ...got]; S.moreNew = !!r.moreNew; }
-  else if (older) { S.msgs = [...got, ...S.msgs]; S.more = !!r.more; }
-  else { S.msgs = got; S.more = !!r.more; S.moreNew = false; }
+  // Объединяем по внутреннему ID: повторная подгрузка/повтор запроса
+  // не создаёт дубликаты и не сдвигает уже показанные сообщения.
+  const merge = (a, b) => {
+    const map = new Map();
+    for (const m of [...a, ...b]) map.set(String(m.id), m);
+    return [...map.values()].sort((x, y) => {
+      const tx = new Date(x.sent_at || 0).getTime(), ty = new Date(y.sent_at || 0).getTime();
+      return tx - ty || Number(x.id) - Number(y.id);
+    });
+  };
+  if (newer) { S.msgs = merge(S.msgs, got); S.moreNew = !!r.moreNew; }
+  else if (older) { S.msgs = merge(got, S.msgs); S.more = !!r.more; }
+  else { S.msgs = merge([], got); S.more = !!r.more; S.moreNew = false; }
 }
 /* прыжок к сообщению: из поиска, по цитате; если его нет на экране, грузим страницу вокруг него */
 async function jump(o) {
@@ -1429,7 +1439,9 @@ const VTYPES = new Set(["voice", "audio", "video_note", "video", "animation"]);
 const vtBox = (id, t) => `<div class="vtt">${t === "animation" ? '<b class="vtk">GIF · </b>' : ""}${esc(VT[id])}</div>`;
 const VT = load("vt") || {};   // готовые расшифровки живут и между запусками: повторное открытие чата показывает текст сразу
 let vtSave = 0;
-const vtPersist = () => { clearTimeout(vtSave); vtSave = setTimeout(() => { const k = Object.keys(VT); if (k.length > 400) k.slice(0, k.length - 400).forEach(x => delete VT[x]); save("vt", VT); }, 600); };
+// Не обрезаем историю расшифровок до 400 элементов: это незаметно теряло старые тексты.
+// Сохраняем всё, что помещается в хранилище браузера; при переполнении оригинал остаётся в архиве.
+const vtPersist = () => { clearTimeout(vtSave); vtSave = setTimeout(() => save("vt", VT), 600); };
 const EXT = { photo: "jpg", video_note: "mp4", video: "mp4", animation: "mp4", voice: "ogg", audio: "mp3", sticker: "webp" };
 const bodyP = m => { const b = body(m); return b ? `<p>${b}</p>` : ""; };
 function mediaHtml(m) {
@@ -1456,7 +1468,9 @@ function observeVoice() {
 const VQ = []; let vRun = 0;
 function vEnqueue(n) { if (!VQ.includes(n)) VQ.push(n); vPump(); }
 function vPump() {
-  while (vRun < 6 && VQ.length) {
+  // Ограничиваем параллельные запросы распознавания, чтобы не перегружать API
+  // и не получать массовые ошибки/потерю результатов на длинных переписках.
+  while (vRun < 2 && VQ.length) {
     const n = VQ.pop();                                       // последний добавленный = ближе к низу, свежее
     if (!n.isConnected || n.querySelector(".vtt")) continue;  // чат перерисован или уже есть текст
     vRun++; loadVoice(n).finally(() => { vRun--; vPump(); });

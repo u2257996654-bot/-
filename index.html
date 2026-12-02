@@ -198,6 +198,7 @@ h1{font-size:28px;line-height:1.1;font-weight:600;letter-spacing:-.03em}
 .msg .am.stk{min-width:0}
 .msg img,.msg video{display:block;max-width:100%;border-radius:14px;-webkit-touch-callout:none}
 .msg video.vn{width:210px;height:210px;border-radius:50%;object-fit:cover;background:var(--sf2)}
+.msg video.stkv{width:180px;height:180px;object-fit:contain;border-radius:0;background:transparent}
 .msg .tgs{width:180px;height:180px}.msg .tgs svg{display:block;width:100%;height:100%}
 .ap{display:flex;align-items:center;gap:10px;width:240px;max-width:100%}
 .apb{flex:none;width:38px;height:38px;border-radius:50%;background:var(--btn);color:var(--btnt);display:grid;place-items:center;font-size:13px}
@@ -1565,7 +1566,7 @@ async function loadMedia(n) {
       const vn = t === "video_note", loop = ["animation", "sticker"].includes(t);
       n.innerHTML = (vn
         ? `<video class="vn" src="${url}" muted loop autoplay playsinline preload="auto"></video>`
-        : loop ? `<video src="${url}" muted loop autoplay playsinline preload="auto" style="max-width:${t === "sticker" ? 180 : 260}px"></video>`
+        : loop ? `<video class="${t === "sticker" ? "stkv" : ""}" src="${url}" muted loop autoplay playsinline preload="auto" style="max-width:${t === "sticker" ? 180 : 260}px"></video>`
         : `<video src="${url}" controls playsinline preload="metadata"></video>`) + bar;
       const v = n.querySelector("video");
       v.onerror = () => { v.outerHTML = '<span class="mu sm">Это устройство не воспроизводит такой формат. Нажми «Сохранить» и открой в Telegram.</span>'; };
@@ -1968,17 +1969,20 @@ const A = {
   },
   restore: async (d, el) => {
     if (!S.chat || S.owner || DEMO) return toast("Восстановление доступно в своём архиве");
-    const cid = Number(S.chat.id); let cursor = 0, total = 0, done = false, pages = 0;
-    el.disabled = true; el.textContent = "Восстанавливаю…";
+    const cid = Number(S.chat.id), key = `zg:restore:${cid}`;
+    let cursor = Number(localStorage.getItem(key)) || 0, total = 0, done = false, pages = 0;
+    el.disabled = true; el.textContent = cursor ? "Продолжаю восстановление…" : "Восстанавливаю…";
     try {
       while (!done && pages < 200) {
         const r = await api("restore_chat", { chat_id: cid, after: cursor }, 90000);
         total += Number(r.sent) || 0; cursor = Number(r.next) || cursor; done = !!r.done; pages++;
+        if (done) localStorage.removeItem(key); else if (cursor) localStorage.setItem(key, String(cursor));
         el.textContent = `Отправлено ${total}…`;
       }
       unsheet();
-      toast(done ? `Восстановлено: ${total} сообщений` : `Отправлено ${total}. Нажми восстановить ещё раз для продолжения`);
+      toast(done ? `Восстановлено: ${total} сообщений` : `Отправлено ${total}. Нажми «Восстановить» для продолжения`);
     } catch (e) {
+      if (cursor) localStorage.setItem(key, String(cursor));
       toast(`Остановлено после ${total}: ${String(e && e.message || e).slice(0, 100)}`);
       el.disabled = false; el.textContent = "Продолжить восстановление";
     }
@@ -2098,7 +2102,7 @@ const CMD_CAT = [
     [".audio-summary", "Пересказ аудио", "Расшифровка и короткое «что важного».", ".audio-summary", 1],
   ]],
   ["Шутки и розыгрыши", "mask", [
-    [".spam", "Быстрый спам", "Очень быстро шлёт обычные одинаковые сообщения подряд, у каждого свой эффект Telegram (огонь, лайк, сердце, праздник). До 50 раз, в Premium до 300.", ".spam 10 привет"],
+    [".spam", "Быстрый спам", "Очень быстро шлёт обычные одинаковые сообщения подряд, у каждого свой эффект Telegram (огонь, лайк, сердце, праздник). До 3 сообщений за запуск.", ".spam 10 привет"],
     [".spamx", "Спам с эффектами", "У каждого сообщения свой почерк (жирный, курсив, рукописный, готика, цитата, скрытый текст) и эффект Telegram: огонь, лайк, сердце, праздник.", ".spamx 10 привет"],
     [".spam plain", "Спам без оформления", "Те же повторы, но обычным текстом.", ".spam plain 5 привет"],
     [".geo", "Геометка места", "Присылает в чат карту с нужным местом. Можно город или точный адрес.", ".geo Нью-Йорк, 5-я авеню 350"],

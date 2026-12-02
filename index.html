@@ -1915,9 +1915,9 @@ const A = {
       const r = await api("scan_file", { id, ...(S.owner ? { owner_id: S.owner } : {}) }, 90000), x = r.scan || {};
       const color = x.level === "critical" || x.level === "high" ? "var(--rd)" : x.level === "medium" ? "#d99b35" : "#27a36a";
       const title = ({critical:"Критическая опасность",high:"Высокая опасность",medium:"Есть подозрительные признаки",low:"Явных угроз не обнаружено"})[x.level] || "Проверка завершена";
-      const list = (x.findings || []).length ? x.findings.map(f => `<div style="padding:9px 0;border-top:1px solid var(--bd)"><b>${esc(f.title)}</b><div class="mu sm" style="margin-top:3px">${esc(f.detail)}</div></div>`).join("") : `<div class="mu sm" style="padding:10px 0">Эвристические проверки не нашли известных подозрительных признаков.</div>`;
+      const list = (x.findings || []).length ? x.findings.map(f => `<div style="padding:9px 0;border-top:1px solid var(--bd)"><b>${esc(f.title)}</b><div class="mu sm" style="margin-top:3px">${esc(f.detail)}</div></div>`).join("") : `<div class="mu sm" style="padding:10px 0">Подозрительных признаков не обнаружено.</div>`;
       const vt = x.engines && x.engines.virustotal;
-      sheet(`<h2>Результат проверки</h2><div style="display:flex;align-items:baseline;gap:8px;margin:12px 0"><b style="font-size:36px;color:${color}">${Number(x.score)||0}/100</b><b style="color:${color}">${title}</b></div><div style="height:8px;border-radius:99px;background:var(--sf2);overflow:hidden"><div style="height:100%;width:${Math.max(0,Math.min(100,Number(x.score)||0))}%;background:${color}"></div></div><p class="mu sm">${esc(x.format || "Неизвестный формат")} · ${fmt(x.size || 0)} байт · SHA-256: <span style="word-break:break-all">${esc(x.hash || "")}</span></p>${list}${vt ? `<div class="mu sm" style="margin-top:8px">VirusTotal: ${vt.malicious} вредоносных · ${vt.suspicious} подозрительных · ${vt.harmless} чистых движков</div>` : `<div class="mu sm" style="margin-top:8px">Проверка VirusTotal не настроена или хеш ещё не встречался в базе.</div>`}<p class="mu sm" style="margin-top:10px">${esc(x.disclaimer || "Проверка не гарантирует обнаружение всех угроз.")}</p><button class="btn" data-a="unsheet">Готово</button>`);
+      sheet(`<h2>Результат проверки</h2><div style="display:flex;align-items:baseline;gap:8px;margin:12px 0"><b style="font-size:36px;color:${color}">${Number(x.score)||0}/100</b><b style="color:${color}">${title}</b></div><div style="height:8px;border-radius:99px;background:var(--sf2);overflow:hidden"><div style="height:100%;width:${Math.max(0,Math.min(100,Number(x.score)||0))}%;background:${color}"></div></div><p class="mu sm">${esc(x.format || "Неизвестный формат")} · ${fmt(x.size || 0)} байт · SHA-256: <span style="word-break:break-all">${esc(x.hash || "")}</span></p>${list}${vt ? `<div class="mu sm" style="margin-top:8px">VirusTotal: ${vt.malicious} вредоносных · ${vt.suspicious} подозрительных · ${vt.harmless} чистых движков</div>` : `<div class="mu sm" style="margin-top:8px">Дополнительная антивирусная проверка сейчас не подключена.</div>`}<p class="mu sm" style="margin-top:10px">${esc(x.disclaimer || "Результат проверки носит справочный характер.")}</p><button class="btn" data-a="unsheet">Готово</button>`);
     } catch (e) {
       const msg = String(e && e.message || e);
       sheet(`<h2>Не удалось проверить файл</h2><p class="mu">${esc(msg === "file_too_large_for_cloud_api" ? "Telegram Bot API не дал скачать файл: для проверки файлов больше 20 МБ настрой локальный Bot API Server." : msg === "file_not_found" ? "Файл не найден или нет доступа к нему." : msg.slice(0,220))}</p><button class="btn sec" data-a="unsheet">Закрыть</button>`);
@@ -1965,7 +1965,7 @@ const A = {
   who: () => { try { peerSheet().catch(e => toast("Ошибка профиля: " + (e && e.message || e))); } catch (e) { toast("Ошибка профиля: " + (e && e.message || e)); } },
   restoreq: () => {
     if (!S.chat || S.owner) return;
-    sheet(`<h2>Восстановить переписку?</h2><p class="mu">Архивные сообщения будут отправлены в этот Telegram-чат заново, по порядку. Telegram не позволяет вернуть старые сообщения с исходными датами и авторами: копии появятся как новые сообщения от твоего Business-аккаунта, с подписью исходного автора.</p><button class="btn" data-a="restore">Начать восстановление</button><button class="btn sec" data-a="unsheet">Отмена</button>`);
+    sheet(`<h2>Восстановить переписку?</h2><p class="mu">Сообщения будут заново отправлены в этот же Telegram-чат по порядку. Это будут новые сообщения от твоего Business-аккаунта: Telegram не позволяет восстановить старые сообщения с настоящими исходными отправителями и датами. В каждой копии будут указаны исходный автор и дата.</p><button class="btn" data-a="restore">Начать восстановление</button><button class="btn sec" data-a="unsheet">Отмена</button>`);
   },
   restore: async (d, el) => {
     if (!S.chat || S.owner || DEMO) return toast("Восстановление доступно в своём архиве");
@@ -2079,7 +2079,7 @@ const CMD_CAT = [
     [".who", "Досье собеседника", "Имя, ID, возраст аккаунта и статистика переписки. Видишь только ты.", ".who"],
     [".scan", "Проверка файла", "Ответом на файл: ищет вирусы.", ".scan"],
     [".report", "Текст жалобы", "ИИ составит жалобу по переписке. Подаёшь её сам.", ".report"],
-    [".restore", "Восстановить переписку", "Повторно отправляет сообщения этого чата из архива по порядку, с подписью исходного автора.", ".restore"],
+    [".restore", "Восстановить переписку", "Повторно отправляет сообщения этого чата из архива по порядку от Business-аккаунта, указывая исходного автора и дату.", ".restore"],
   ]],
   ["ИИ-помощник", "spark", [
     [".ai", "Вопрос ИИ", "Подробный ответ на вопрос. Можно ответом на сообщение.", ".ai что такое ипотека"],

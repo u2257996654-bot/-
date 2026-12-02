@@ -1182,7 +1182,7 @@ function chatHtml() {
   else if (!S.owner && !S.mq && !hintSeen()) out = `<div class="hint" data-a="hintx">Зажми сообщение: меню. Свайп влево: удалить из архива</div>` + out;
   const pu = S.pp && S.pp.peer && S.pp.peer.username;
   const sub = (pu ? "@" + esc(pu) + " · " : "") + (cc.all != null ? `${fmt(cc.all)} сообщ.` : "архив");
-  return `<header class="ch-h"><button class="ib" data-a="close" aria-label="Назад">${ic("back")}</button><button class="ch-t" data-a="who" style="text-align:left"><b class="ell">${esc(c.n || "Чат")}</b><span class="mu ell" style="display:block">${sub}</span></button>${(() => { const sc = (S.chats || []).find(x => String(x.chat_id) === String(c.id)); return sc && sc.cur > 0 && !S.owner ? `<span class="stkc" style="height:30px;font-size:13px">${flame(18, { sparks: 2 })}${sc.cur}</span>` : ""; })()}${S.owner ? "" : `<button class="ib" data-a="restoreq" aria-label="Восстановить HTML-архив" title="Восстановить HTML-архив">${ic("refresh")}</button><button class="ib" data-a="chk" aria-label="Проверить собеседника">${ic("shield")}</button>`}<button class="ib" data-a="sq" aria-label="Поиск">${ic("search")}</button><button class="avb" data-a="who" aria-label="Профиль собеседника">${av(c.n, c.id, "s")}</button></header>${flt}<div class="ch-b ${S.selm ? "sel-on" : ""}" id="cb">${S.more && !S.ld ? `<button class="more" data-a="older">Показать ранние</button>` : ""}${out}${S.moreNew && !S.ld ? `<button class="more" data-a="newer">Показать новые</button>` : ""}</div><button class="fab" id="tobot" data-a="tobot" aria-label="Вниз">${ic("chev")}</button>${S.selm ? selBar() : ""}`;
+  return `<header class="ch-h"><button class="ib" data-a="close" aria-label="Назад">${ic("back")}</button><button class="ch-t" data-a="who" style="text-align:left"><b class="ell">${esc(c.n || "Чат")}</b><span class="mu ell" style="display:block">${sub}</span></button>${(() => { const sc = (S.chats || []).find(x => String(x.chat_id) === String(c.id)); return sc && sc.cur > 0 && !S.owner ? `<span class="stkc" style="height:30px;font-size:13px">${flame(18, { sparks: 2 })}${sc.cur}</span>` : ""; })()}${S.owner ? "" : `<button class="ib" data-a="restoreq" aria-label="Восстановить архив" title="Восстановить архив">${ic("refresh")}</button><button class="ib" data-a="chk" aria-label="Проверить собеседника">${ic("shield")}</button>`}<button class="ib" data-a="sq" aria-label="Поиск">${ic("search")}</button><button class="avb" data-a="who" aria-label="Профиль собеседника">${av(c.n, c.id, "s")}</button></header>${flt}<div class="ch-b ${S.selm ? "sel-on" : ""}" id="cb">${S.more && !S.ld ? `<button class="more" data-a="older">Показать ранние</button>` : ""}${out}${S.moreNew && !S.ld ? `<button class="more" data-a="newer">Показать новые</button>` : ""}</div><button class="fab" id="tobot" data-a="tobot" aria-label="Вниз">${ic("chev")}</button>${S.selm ? selBar() : ""}`;
 }
 /* ═══ выбор и удаление сообщений (из архива ZetGram) ═══ */
 const selBar = () => `<div class="selbar" id="selbar"><button class="btn sec" data-a="selall">Все</button><button class="btn bad" data-a="delq" id="selgo"${S.sel && S.sel.size ? "" : " disabled"}>${ic("trash", 18)}<span id="selcnt">${S.sel && S.sel.size ? "Удалить (" + S.sel.size + ")" : "Выбери сообщения"}</span></button><button class="btn sec" data-a="selmode">Отмена</button></div>`;
@@ -1763,7 +1763,7 @@ async function peerSheet() {
     + `<div>${rows.map(([l, v]) => `<button class="kv" data-a="cpy" data-v="${esc(v)}"><span>${l}</span><span>${esc(v)}</span></button>`).join("")}</div>`
     + (S.owner ? "" : `<div style="margin-top:6px">${tgl2("mute", "Мут собеседника", "Его сообщения удаляются сразу")}${tgl2("nomute", "Вне автоматизации", "Без мута, пауз и автоудаления")}</div>`)
     + (S.owner ? "" : `<button class="btn sec" style="margin-top:14px" data-a="chk">${ic("shield", 18)}Проверить на мошенника</button>`)
-    + (!S.owner ? `<button class="btn" style="margin-top:10px" data-a="restoreq">${ic("refresh", 18)}Восстановить HTML-архив</button>` : "")
+    + (!S.owner ? `<button class="btn" style="margin-top:10px" data-a="restoreq">${ic("refresh", 18)}Восстановить архив</button>` : "")
     + `<button class="btn" style="margin-top:10px" data-a="wr" data-id="${esc(pp.id)}" data-u="${esc(un || "")}">Написать в Telegram</button><button class="btn sec" style="margin-top:10px" data-a="unsheet">Закрыть</button>`;
 }
 /* ═══ проверка собеседника на мошенника ═══ */
@@ -1965,38 +1965,31 @@ const A = {
   who: () => { try { peerSheet().catch(e => toast("Ошибка профиля: " + (e && e.message || e))); } catch (e) { toast("Ошибка профиля: " + (e && e.message || e)); } },
   restoreq: () => {
     if (!S.chat || S.owner) return;
-    sheet(`<h2>Восстановить переписку?</h2><p class="mu">Сообщения будут отправлены заново по порядку из HTML-архива. Это новые сообщения от подключённого Business-аккаунта, а не оригиналы. Автор будет показан цветной цитатой Telegram: «Ты» или «Собеседник», а текст — ниже в скобках. Дата и время не выводятся. Сам архив останется без изменений.</p><button class="btn" data-a="restore">Восстановить HTML-архив</button><button class="btn sec" data-a="unsheet">Отмена</button>`);
+    sheet(`<h2>Восстановить архив?</h2><p class="mu">Выбери формат восстановления. Обычное восстановление отправляет содержимое сообщений без оформления. HTML-восстановление добавляет цветную цитату автора («Ты» или «Собеседник») и текст в скобках. Архив не изменяется.</p><button class="btn" data-a="restore" data-html="0">Восстановить</button><button class="btn sec" data-a="restore" data-html="1">Восстановить HTML</button><button class="btn sec" data-a="unsheet">Отмена</button>`);
   },
   restore: async (d, el) => {
     if (!S.chat || S.owner || DEMO) return toast("Восстановление доступно в своём архиве");
-    const cid = Number(S.chat.id), key = `zg:restore:${cid}`;
+    const htmlMode = String(d.html ?? "1") !== "0";
+    const cid = Number(S.chat.id), key = `zg:restore:${htmlMode ? "html" : "plain"}:${cid}`;
     let cursor = Number(localStorage.getItem(key)) || 0, total = 0, done = false, pages = 0;
     el.disabled = true; el.textContent = cursor ? "Продолжаю восстановление…" : "Восстанавливаю…";
     try {
       while (!done && pages < 200) {
-        const r = await api("restore_chat", { chat_id: cid, after: cursor }, 90000);
+        const r = await api("restore_chat", { chat_id: cid, after: cursor, html: htmlMode }, 90000);
+        if (r && r.error) throw new Error(r.error);
         total += Number(r.sent) || 0; cursor = Number(r.next) || cursor; done = !!r.done; pages++;
         if (done) localStorage.removeItem(key); else if (cursor) localStorage.setItem(key, String(cursor));
         el.textContent = `Отправлено ${total}…`;
+        if (!r || (!r.sent && !r.done)) throw new Error("Сервер не вернул результат восстановления");
       }
       unsheet();
-      toast(done ? `Восстановлено: ${total} сообщений` : `Отправлено ${total}. Нажми «Восстановить HTML-архив» для продолжения`);
+      toast(done ? `Восстановлено: ${total} сообщений` : `Отправлено ${total}. Нажми эту же кнопку ещё раз для продолжения`);
     } catch (e) {
       if (cursor) localStorage.setItem(key, String(cursor));
-      toast(`Остановлено после ${total}: ${String(e && e.message || e).slice(0, 100)}`);
-      el.disabled = false; el.textContent = "Продолжить восстановление";
+      toast(`Ошибка восстановления: ${String(e && e.message || e).slice(0, 130)}`);
+      el.disabled = false; el.textContent = htmlMode ? "Продолжить восстановление HTML" : "Продолжить восстановление";
     }
   },
-  cpy: d => { try { navigator.clipboard.writeText(d.v); } catch (e) {} toast("Скопировано"); hap(); },
-  wr: d => openUser(d.id, d.u),
-  csw: async (d, el) => { const on = !el.classList.contains("on"); el.classList.toggle("on", on); hap(); if (PI[S.chat.id] && PI[S.chat.id].flags) PI[S.chat.id].flags[d.k] = on; try { await api("chat_set", { chat_id: +S.chat.id, [d.k]: on }); } catch (e) { el.classList.toggle("on", !on); toast("Не сохранилось"); } },
-  reload: () => { S.chats = null; S.cerr = false; render(); loadChats(); },
-  uprof: d => userProfile(+d.id, d.n, d.u),
-  owner: async d => { unsheet(); S.tab = "chats"; S.admin = false; S.owner = +d.id; S.chats = null; render(); try { const r = await api("admin_chats", { owner_id: S.owner }); S.chats = r.chats || []; } catch (e) { S.chats = []; } render(); },
-  ownback: () => { if (S.arDeep) { try { tg.close(); } catch (e) {} if (DEMO) { S.arDeep = false; document.body.classList.remove("ar-only"); } } S.owner = null; S.chats = load("chats"); S.tab = "prof"; render(); },
-  tog: async d => { const u = S.me.user; u[d.k] = !u[d.k]; render(); hap(); try { await api("settings", { [d.k]: u[d.k] }); save("me", S.me); } catch (e) { u[d.k] = !u[d.k]; render(); toast("Настройка не сохранилась"); } },
-  theme: d => { localStorage.setItem("zg:theme", d.k); applyTheme(); render(); hap(); },
-  exp: async () => { try { await api("export"); toast("Файл отправлен в чат с ботом"); hap("medium"); } catch (e) { toast("Не удалось собрать файл"); } },
   wipeq: () => sheet(`<h2>Удалить все данные?</h2><p class="mu">Архив сообщений и настройки будут стёрты без возможности восстановления.</p><button class="btn bad" data-a="wipe">Удалить</button><button class="btn sec" data-a="unsheet">Отмена</button>`),
   unsheet,
   wipe: async () => { unsheet(); try { await api("wipe"); S.chats = []; localStorage.removeItem("zg:chats"); toast("Данные удалены"); refreshMe(); } catch (e) { toast("Не удалось удалить"); } },

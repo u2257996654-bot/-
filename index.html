@@ -198,7 +198,6 @@ h1{font-size:28px;line-height:1.1;font-weight:600;letter-spacing:-.03em}
 .msg .am.stk{min-width:0}
 .msg img,.msg video{display:block;max-width:100%;border-radius:14px;-webkit-touch-callout:none}
 .msg video.vn{width:210px;height:210px;border-radius:50%;object-fit:cover;background:var(--sf2)}
-.msg video.stkv{width:180px;height:180px;object-fit:contain;border-radius:0;background:transparent}
 .msg .tgs{width:180px;height:180px}.msg .tgs svg{display:block;width:100%;height:100%}
 .ap{display:flex;align-items:center;gap:10px;width:240px;max-width:100%}
 .apb{flex:none;width:38px;height:38px;border-radius:50%;background:var(--btn);color:var(--btnt);display:grid;place-items:center;font-size:13px}
@@ -232,8 +231,8 @@ body.ar-only #nv{display:none}
 .ps div{padding:10px 12px;border-radius:14px;background:var(--sf2);border:1px solid var(--bd)}
 .ps b{display:block;font-size:18px;font-weight:600}.ps span{font-size:11.5px;color:var(--mu)}
 /* ═══ переписка как в Telegram ═══ */
-:root{--bi:#e3edff;--bo:#a82d38}
-[data-t=dark]{--bi:#203653;--bo:#702832}
+:root{--bi:#fff;--bo:var(--btn)}
+[data-t=dark]{--bi:#26272b}
 #chat::before{content:"";position:absolute;inset:0;z-index:-1;
   background:radial-gradient(60% 40% at 90% 0,rgba(0,0,0,.07),transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96' fill='none' stroke='%23000' stroke-opacity='.06' stroke-width='1.4' stroke-linecap='round'%3E%3Ccircle cx='14' cy='18' r='4'/%3E%3Cpath d='M60 14v8M56 18h8M80 52l5 5-5 5-5-5zM22 66c4-6 8 6 12 0M36 40h7M39.5 36.5v7'/%3E%3Ccircle cx='54' cy='80' r='2.5'/%3E%3C/svg%3E"),linear-gradient(180deg,#e9eaee,#dcdde3)}
 [data-t=dark] #chat::before{background:radial-gradient(60% 36% at 88% 0,rgba(255,255,255,.075),transparent 70%),radial-gradient(60% 34% at 0 100%,rgba(255,255,255,.05),transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96' fill='none' stroke='%23fff' stroke-opacity='.05' stroke-width='1.4' stroke-linecap='round'%3E%3Ccircle cx='14' cy='18' r='4'/%3E%3Cpath d='M60 14v8M56 18h8M80 52l5 5-5 5-5-5zM22 66c4-6 8 6 12 0M36 40h7M39.5 36.5v7'/%3E%3Ccircle cx='54' cy='80' r='2.5'/%3E%3C/svg%3E"),linear-gradient(180deg,#141416,#08080a)}
@@ -248,7 +247,7 @@ body.ar-only #nv{display:none}
 .mr.me{justify-content:flex-end}
 .mr.gone{transition:max-height .24s ease,opacity .2s,transform .24s,margin .24s,padding .24s;max-height:0!important;opacity:0;transform:scale(.9);margin-top:0!important;overflow:hidden}
 .msg{--bub:var(--bi);position:relative;display:flow-root;max-width:82%;min-width:44px;padding:7px 11px 6px;border-radius:18px;background:var(--bub);color:var(--tx);box-shadow:0 1px 1px rgba(0,0,0,.18);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;word-break:break-word}
-.msg.me{--bub:var(--bo);color:#fff}
+.msg.me{--bub:var(--bo);color:var(--btnt)}
 .msg:not(.me).sp{border-top-left-radius:5px}.msg:not(.me).sn{border-bottom-left-radius:5px}
 .msg.me.sp{border-top-right-radius:5px}.msg.me.sn{border-bottom-right-radius:5px}
 .msg.tl{border-bottom-left-radius:2px}.msg.me.tl{border-bottom-left-radius:18px;border-bottom-right-radius:2px}
@@ -1182,7 +1181,7 @@ function chatHtml() {
   else if (!S.owner && !S.mq && !hintSeen()) out = `<div class="hint" data-a="hintx">Зажми сообщение: меню. Свайп влево: удалить из архива</div>` + out;
   const pu = S.pp && S.pp.peer && S.pp.peer.username;
   const sub = (pu ? "@" + esc(pu) + " · " : "") + (cc.all != null ? `${fmt(cc.all)} сообщ.` : "архив");
-  return `<header class="ch-h"><button class="ib" data-a="close" aria-label="Назад">${ic("back")}</button><button class="ch-t" data-a="who" style="text-align:left"><b class="ell">${esc(c.n || "Чат")}</b><span class="mu ell" style="display:block">${sub}</span></button>${(() => { const sc = (S.chats || []).find(x => String(x.chat_id) === String(c.id)); return sc && sc.cur > 0 && !S.owner ? `<span class="stkc" style="height:30px;font-size:13px">${flame(18, { sparks: 2 })}${sc.cur}</span>` : ""; })()}${S.owner ? "" : `<button class="ib" data-a="restoreq" aria-label="Восстановить архив" title="Восстановить архив">${ic("refresh")}</button><button class="ib" data-a="chk" aria-label="Проверить собеседника">${ic("shield")}</button>`}<button class="ib" data-a="sq" aria-label="Поиск">${ic("search")}</button><button class="avb" data-a="who" aria-label="Профиль собеседника">${av(c.n, c.id, "s")}</button></header>${flt}<div class="ch-b ${S.selm ? "sel-on" : ""}" id="cb">${S.more && !S.ld ? `<button class="more" data-a="older">Показать ранние</button>` : ""}${out}${S.moreNew && !S.ld ? `<button class="more" data-a="newer">Показать новые</button>` : ""}</div><button class="fab" id="tobot" data-a="tobot" aria-label="Вниз">${ic("chev")}</button>${S.selm ? selBar() : ""}`;
+  return `<header class="ch-h"><button class="ib" data-a="close" aria-label="Назад">${ic("back")}</button><button class="ch-t" data-a="who" style="text-align:left"><b class="ell">${esc(c.n || "Чат")}</b><span class="mu ell" style="display:block">${sub}</span></button>${(() => { const sc = (S.chats || []).find(x => String(x.chat_id) === String(c.id)); return sc && sc.cur > 0 && !S.owner ? `<span class="stkc" style="height:30px;font-size:13px">${flame(18, { sparks: 2 })}${sc.cur}</span>` : ""; })()}${S.owner ? "" : `<button class="ib" data-a="chk" aria-label="Проверить собеседника">${ic("shield")}</button>`}<button class="ib" data-a="sq" aria-label="Поиск">${ic("search")}</button><button class="avb" data-a="who" aria-label="Профиль собеседника">${av(c.n, c.id, "s")}</button></header>${flt}<div class="ch-b ${S.selm ? "sel-on" : ""}" id="cb">${S.more && !S.ld ? `<button class="more" data-a="older">Показать ранние</button>` : ""}${out}${S.moreNew && !S.ld ? `<button class="more" data-a="newer">Показать новые</button>` : ""}</div><button class="fab" id="tobot" data-a="tobot" aria-label="Вниз">${ic("chev")}</button>${S.selm ? selBar() : ""}`;
 }
 /* ═══ выбор и удаление сообщений (из архива ZetGram) ═══ */
 const selBar = () => `<div class="selbar" id="selbar"><button class="btn sec" data-a="selall">Все</button><button class="btn bad" data-a="delq" id="selgo"${S.sel && S.sel.size ? "" : " disabled"}>${ic("trash", 18)}<span id="selcnt">${S.sel && S.sel.size ? "Удалить (" + S.sel.size + ")" : "Выбери сообщения"}</span></button><button class="btn sec" data-a="selmode">Отмена</button></div>`;
@@ -1425,19 +1424,19 @@ function paintChat(bottom) {
 function closeChat() { ctxClose(); lbClose(); S.selm = false; S.sel = new Set(); S.chat = null; mio && mio.disconnect(); vio && vio.disconnect(); $("#chat").classList.remove("open"); try { tg.BackButton.hide(); } catch (e) {} }
 
 /* ═══ медиа: очередь загрузок, кэш, плееры, автоматическая расшифровка ═══ */
-const MEDIA = new Set(["photo", "video_note", "video", "animation", "sticker", "voice", "audio", "document"]);
+const MEDIA = new Set(["photo", "video_note", "video", "animation", "sticker", "voice", "audio"]);
 const VTYPES = new Set(["voice", "audio", "video_note", "video", "animation"]);
-const MEDIA_AI_TYPES = new Set(["photo", "sticker", "animation", "video"]);
-const vtBox = (id, t) => `<div class="vtt">${({ animation: '<b class="vtk">GIF · </b>', sticker: '<b class="vtk">Стикер · </b>', photo: '<b class="vtk">Описание · </b>', video: '<b class="vtk">Видео · </b>' })[t] || '<b class="vtk">Расшифровка · </b>'}${esc(VT[id])}</div>`;
+const vtBox = (id, t) => `<div class="vtt">${t === "animation" ? '<b class="vtk">GIF · </b>' : ""}${esc(VT[id])}</div>`;
 const VT = load("vt") || {};   // готовые расшифровки живут и между запусками: повторное открытие чата показывает текст сразу
 let vtSave = 0;
 const vtPersist = () => { clearTimeout(vtSave); vtSave = setTimeout(() => { const k = Object.keys(VT); if (k.length > 400) k.slice(0, k.length - 400).forEach(x => delete VT[x]); save("vt", VT); }, 600); };
-const EXT = { photo: "jpg", video_note: "mp4", video: "mp4", animation: "mp4", voice: "ogg", audio: "mp3", sticker: "webp", document: "bin" };
+const EXT = { photo: "jpg", video_note: "mp4", video: "mp4", animation: "mp4", voice: "ogg", audio: "mp3", sticker: "webp" };
 const bodyP = m => { const b = body(m); return b ? `<p>${b}</p>` : ""; };
 function mediaHtml(m) {
   let h = "";
-  if (MEDIA.has(m.type)) h += `<div class="am${m.type === "sticker" ? " stk" : ""}" data-id="${m.id}" data-t="${m.type}"><div class="sk" style="height:${m.type === "video_note" ? 210 : m.type === "sticker" ? 150 : ["voice", "audio"].includes(m.type) ? 40 : m.type === "document" ? 66 : 120}px"></div></div>`;
-  if (VTYPES.has(m.type) || MEDIA_AI_TYPES.has(m.type)) h += `<div class="vt" data-id="${m.id}">${VT[m.id] !== undefined ? vtBox(m.id, m.type) : `<span class="mu sm">${m.type === "animation" ? "Описываю GIF…" : m.type === "sticker" ? "Описываю стикер…" : m.type === "photo" ? "Описываю фото…" : "Расшифровываю…"}</span>`}</div>`;
+  if (m.type === "document") h += `<div class="fcard"><i>${ic("file", 18)}</i><div class="g"><b>Файл</b><span class="mu sm" style="display:block">Сохранится в чат с ботом</span></div><button class="mb" data-a="msave" data-id="${m.id}">${ic("share")}Сохранить</button></div>`;
+  else if (MEDIA.has(m.type)) h += `<div class="am${m.type === "sticker" ? " stk" : ""}" data-id="${m.id}" data-t="${m.type}"><div class="sk" style="height:${m.type === "video_note" ? 210 : m.type === "sticker" ? 150 : ["voice", "audio"].includes(m.type) ? 40 : 120}px"></div></div>`;
+  if (VTYPES.has(m.type)) h += `<div class="vt" data-id="${m.id}">${VT[m.id] !== undefined ? vtBox(m.id, m.type) : `<span class="mu sm">${m.type === "animation" ? "Расшифровываю GIF…" : "Расшифровываю…"}</span>`}</div>`;
   return h;
 }
 let mio, vio;
@@ -1471,13 +1470,12 @@ async function loadVoice(n) {
   n.innerHTML = `<span class="mu sm">${vtype === "animation" ? "Расшифровываю GIF…" : "Расшифровываю…"}</span>`;
   let html;
   try {
-    const action = MEDIA_AI_TYPES.has(vtype) ? "media_ai" : "voice_text";
-    const r = await api(action, { id: +id, ...(S.owner ? { owner_id: S.owner } : {}) }, 90000);
+    const r = await api("voice_text", { id: +id, ...(S.owner ? { owner_id: S.owner } : {}) }, 90000);
     VT[id] = r.text || "Речи не найдено"; vtPersist();
     html = vtBox(id, vtype);
   } catch (e) {
     const c = String(e && e.message || e);
-    html = `<button class="rt" data-a="vtext" data-id="${id}">Не расшифровалось, повторить</button><div class="mu sm">${esc(/limit/i.test(c) ? "Лимит ИИ на сегодня исчерпан" : /premium/i.test(c) ? "Расшифровка доступна в Premium" : /too_big/i.test(c) ? "Вложение слишком большое для ИИ-описания. Сам файл можно открыть/скачать при настроенном локальном Bot API." : c.slice(0, 120))}</div>`;
+    html = `<button class="rt" data-a="vtext" data-id="${id}">Не расшифровалось, повторить</button><div class="mu sm">${esc(/limit/i.test(c) ? "Лимит ИИ на сегодня исчерпан" : /premium/i.test(c) ? "Расшифровка доступна в Premium" : /too_big/i.test(c) ? "Файл слишком большой для сервиса распознавания. Для скачивания файлов свыше 20 МБ нужен локальный Telegram Bot API." : c.slice(0, 120))}</div>`;
   }
   VBUSY.delete(id);
   const cur = $(`.vt[data-id="${id}"]`); if (cur) cur.innerHTML = html;
@@ -1488,7 +1486,7 @@ const mFree = q => { q.busy--; const n = q.w.shift(); n && n(); };
 function getMedia(id, t) {
   if (MC.has(id)) return MC.get(id);
   const p = (async () => {
-    const slot = await mSlot(["video", "video_note", "animation", "document"].includes(t));
+    const slot = await mSlot(["video", "video_note", "animation"].includes(t));
     try {
       let last;
       for (let i = 0; i < 3; i++) {
@@ -1532,12 +1530,6 @@ async function loadMedia(n) {
   n.dataset.url = url;
   const bar = saveBar(id, true);
   try {
-    if (kind === "document") {
-      n.innerHTML = `<div class="fcard"><i>${ic("file", 18)}</i><div class="g"><b>Файл из переписки</b><span class="mu sm" style="display:block">Оригинал · можно скачать или переслать</span></div></div>` + bar;
-      const dl = n.querySelector('[data-a="mdl"]');
-      if (dl) dl.textContent = "Скачать файл";
-      return;
-    }
     if (kind === "audio") {
       const N = 32, seed = id || 1;
       const bars = Array.from({ length: N }, (_, i) => `<b style="height:${25 + Math.round(Math.abs(Math.sin(seed * 7.3 + i * 1.7)) * 75)}%"></b>`).join("");
@@ -1565,7 +1557,7 @@ async function loadMedia(n) {
       const vn = t === "video_note", loop = ["animation", "sticker"].includes(t);
       n.innerHTML = (vn
         ? `<video class="vn" src="${url}" muted loop autoplay playsinline preload="auto"></video>`
-        : loop ? `<video class="${t === "sticker" ? "stkv" : ""}" src="${url}" muted loop autoplay playsinline preload="auto" style="max-width:${t === "sticker" ? 180 : 260}px"></video>`
+        : loop ? `<video src="${url}" muted loop autoplay playsinline preload="auto" style="max-width:${t === "sticker" ? 180 : 260}px"></video>`
         : `<video src="${url}" controls playsinline preload="metadata"></video>`) + bar;
       const v = n.querySelector("video");
       v.onerror = () => { v.outerHTML = '<span class="mu sm">Это устройство не воспроизводит такой формат. Нажми «Сохранить» и открой в Telegram.</span>'; };
@@ -1762,7 +1754,6 @@ async function peerSheet() {
     + `<div>${rows.map(([l, v]) => `<button class="kv" data-a="cpy" data-v="${esc(v)}"><span>${l}</span><span>${esc(v)}</span></button>`).join("")}</div>`
     + (S.owner ? "" : `<div style="margin-top:6px">${tgl2("mute", "Мут собеседника", "Его сообщения удаляются сразу")}${tgl2("nomute", "Вне автоматизации", "Без мута, пауз и автоудаления")}</div>`)
     + (S.owner ? "" : `<button class="btn sec" style="margin-top:14px" data-a="chk">${ic("shield", 18)}Проверить на мошенника</button>`)
-    + (!S.owner ? `<button class="btn" style="margin-top:10px" data-a="restoreq">${ic("refresh", 18)}Восстановить архив</button>` : "")
     + `<button class="btn" style="margin-top:10px" data-a="wr" data-id="${esc(pp.id)}" data-u="${esc(un || "")}">Написать в Telegram</button><button class="btn sec" style="margin-top:10px" data-a="unsheet">Закрыть</button>`;
 }
 /* ═══ проверка собеседника на мошенника ═══ */
@@ -1947,33 +1938,16 @@ const A = {
     } catch (e) { toast("Не удалось удалить"); }
   },
   who: () => { try { peerSheet().catch(e => toast("Ошибка профиля: " + (e && e.message || e))); } catch (e) { toast("Ошибка профиля: " + (e && e.message || e)); } },
-  restoreq: () => {
-    if (!S.chat || S.owner) return;
-    sheet(`<h2>Восстановить архив</h2><p class="mu">Выбери, как отправить сообщения из архива. «Восстановить» — обычный текст. «Восстановить HTML» — подпись автора и оформление цитат: синий маркер для твоих сообщений, красный для собеседника. Дата и время не добавляются. Сам архив не изменяется.</p><button class="btn" data-a="restore" data-html="0">Восстановить</button><button class="btn sec" data-a="restore" data-html="1">Восстановить HTML</button><button class="btn sec" data-a="unsheet">Отмена</button>`);
-  },
-  restore: async (d, el) => {
-    if (!S.chat || S.owner || DEMO) return toast("Восстановление доступно в своём архиве");
-    const htmlMode = String(d.html ?? "1") !== "0";
-    const cid = Number(S.chat.id), key = `zg:restore:${htmlMode ? "html" : "plain"}:${cid}`;
-    let cursor = Number(localStorage.getItem(key)) || 0, total = 0, done = false, pages = 0;
-    el.disabled = true; el.textContent = cursor ? "Продолжаю восстановление…" : "Восстанавливаю…";
-    try {
-      while (!done && pages < 200) {
-        const r = await api("restore_chat", { chat_id: cid, after: cursor, html: htmlMode }, 90000);
-        if (r && r.error) throw new Error(r.error);
-        total += Number(r.sent) || 0; cursor = Number(r.next) || cursor; done = !!r.done; pages++;
-        if (done) localStorage.removeItem(key); else if (cursor) localStorage.setItem(key, String(cursor));
-        el.textContent = `Отправлено ${total}…`;
-        if (!r || (!r.sent && !r.done)) throw new Error("Сервер не вернул результат восстановления");
-      }
-      unsheet();
-      toast(done ? `Восстановлено: ${total} сообщений` : `Отправлено ${total}. Нажми эту же кнопку ещё раз для продолжения`);
-    } catch (e) {
-      if (cursor) localStorage.setItem(key, String(cursor));
-      toast(`Ошибка восстановления: ${String(e && e.message || e).replace(/^Error:\s*/, "").slice(0, 170)}`);
-      el.disabled = false; el.textContent = htmlMode ? "Продолжить восстановление HTML" : "Продолжить восстановление";
-    }
-  },
+  cpy: d => { try { navigator.clipboard.writeText(d.v); } catch (e) {} toast("Скопировано"); hap(); },
+  wr: d => openUser(d.id, d.u),
+  csw: async (d, el) => { const on = !el.classList.contains("on"); el.classList.toggle("on", on); hap(); if (PI[S.chat.id] && PI[S.chat.id].flags) PI[S.chat.id].flags[d.k] = on; try { await api("chat_set", { chat_id: +S.chat.id, [d.k]: on }); } catch (e) { el.classList.toggle("on", !on); toast("Не сохранилось"); } },
+  reload: () => { S.chats = null; S.cerr = false; render(); loadChats(); },
+  uprof: d => userProfile(+d.id, d.n, d.u),
+  owner: async d => { unsheet(); S.tab = "chats"; S.admin = false; S.owner = +d.id; S.chats = null; render(); try { const r = await api("admin_chats", { owner_id: S.owner }); S.chats = r.chats || []; } catch (e) { S.chats = []; } render(); },
+  ownback: () => { if (S.arDeep) { try { tg.close(); } catch (e) {} if (DEMO) { S.arDeep = false; document.body.classList.remove("ar-only"); } } S.owner = null; S.chats = load("chats"); S.tab = "prof"; render(); },
+  tog: async d => { const u = S.me.user; u[d.k] = !u[d.k]; render(); hap(); try { await api("settings", { [d.k]: u[d.k] }); save("me", S.me); } catch (e) { u[d.k] = !u[d.k]; render(); toast("Настройка не сохранилась"); } },
+  theme: d => { localStorage.setItem("zg:theme", d.k); applyTheme(); render(); hap(); },
+  exp: async () => { try { await api("export"); toast("Файл отправлен в чат с ботом"); hap("medium"); } catch (e) { toast("Не удалось собрать файл"); } },
   wipeq: () => sheet(`<h2>Удалить все данные?</h2><p class="mu">Архив сообщений и настройки будут стёрты без возможности восстановления.</p><button class="btn bad" data-a="wipe">Удалить</button><button class="btn sec" data-a="unsheet">Отмена</button>`),
   unsheet,
   wipe: async () => { unsheet(); try { await api("wipe"); S.chats = []; localStorage.removeItem("zg:chats"); toast("Данные удалены"); refreshMe(); } catch (e) { toast("Не удалось удалить"); } },
@@ -2056,7 +2030,6 @@ const CMD_CAT = [
     [".who", "Досье собеседника", "Имя, ID, возраст аккаунта и статистика переписки. Видишь только ты.", ".who"],
     [".scan", "Проверка файла", "Ответом на файл: ищет вирусы.", ".scan"],
     [".report", "Текст жалобы", "ИИ составит жалобу по переписке. Подаёшь её сам.", ".report"],
-    [".restore", "Восстановить переписку", "Повторно отправляет сообщения по порядку. Дата и время — отдельной строкой; 🔴 [Ты] и 🔵 [Собеседник] отмечают автора. Архив не меняется.", ".restore"],
   ]],
   ["ИИ-помощник", "spark", [
     [".ai", "Вопрос ИИ", "Подробный ответ на вопрос. Можно ответом на сообщение.", ".ai что такое ипотека"],
@@ -2079,7 +2052,7 @@ const CMD_CAT = [
     [".audio-summary", "Пересказ аудио", "Расшифровка и короткое «что важного».", ".audio-summary", 1],
   ]],
   ["Шутки и розыгрыши", "mask", [
-    [".spam", "Быстрый спам", "Очень быстро шлёт обычные одинаковые сообщения подряд, у каждого свой эффект Telegram (огонь, лайк, сердце, праздник). До 3 сообщений за запуск.", ".spam 10 привет"],
+    [".spam", "Быстрый спам", "Очень быстро шлёт обычные одинаковые сообщения подряд, у каждого свой эффект Telegram (огонь, лайк, сердце, праздник). До 50 раз, в Premium до 300.", ".spam 10 привет"],
     [".spamx", "Спам с эффектами", "У каждого сообщения свой почерк (жирный, курсив, рукописный, готика, цитата, скрытый текст) и эффект Telegram: огонь, лайк, сердце, праздник.", ".spamx 10 привет"],
     [".spam plain", "Спам без оформления", "Те же повторы, но обычным текстом.", ".spam plain 5 привет"],
     [".geo", "Геометка места", "Присылает в чат карту с нужным местом. Можно город или точный адрес.", ".geo Нью-Йорк, 5-я авеню 350"],

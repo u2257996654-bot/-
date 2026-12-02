@@ -1236,7 +1236,6 @@ function ctxOpen(mr) {
   const it = (a, t, i, c = "") => `<button class="cx-i ${c}" data-a="${a}"><span>${t}</span>${ic(i)}</button>`;
   const rows = [`<div class="cx-i inf">${dayLabel(m.sent_at)}, ${hm(m.sent_at)}${m.deleted_at ? " · удалено в " + hm(m.deleted_at) : ""}</div>`];
   if (m.text) rows.push(it("cxcopy", "Копировать", "copy"));
-  if (hasMedia(m)) rows.push(it("cxscan", "Проверить файл", "shield-check"));
   if (own && hasMedia(m)) rows.push(it("cxsave", "Сохранить в чат с ботом", "share"));
   if (own) { rows.push(it("cxsel", "Выбрать", "pick")); rows.push(it("cxdel", "Удалить из архива", "trash", "red")); }
   rows.push(it("ctxclose", "Закрыть", "x"));
@@ -1908,21 +1907,6 @@ const A = {
   },
   ctxclose: () => ctxClose(),
   cxcopy: () => { const m = cxMsg(); ctxClose(); if (m && m.text) { copyTxt(m.text); toast("Скопировано"); hap(); } },
-  cxscan: async () => {
-    const id = CX.id; ctxClose();
-    sheet(`<h2>Проверка файла</h2><p class="mu">Проверяю сигнатуры, тип файла, подозрительные команды и репутацию SHA-256. Сам файл не загружается в публичные базы.</p><div class="fcard"><i>${ic("shield-check",18)}</i><div class="g"><b>Идёт анализ…</b><span class="mu sm">Это может занять некоторое время</span></div></div><button class="btn sec" data-a="unsheet">Закрыть</button>`);
-    try {
-      const r = await api("scan_file", { id, ...(S.owner ? { owner_id: S.owner } : {}) }, 90000), x = r.scan || {};
-      const color = x.level === "critical" || x.level === "high" ? "var(--rd)" : x.level === "medium" ? "#d99b35" : "#27a36a";
-      const title = ({critical:"Критическая опасность",high:"Высокая опасность",medium:"Есть подозрительные признаки",low:"Явных угроз не обнаружено"})[x.level] || "Проверка завершена";
-      const list = (x.findings || []).length ? x.findings.map(f => `<div style="padding:9px 0;border-top:1px solid var(--bd)"><b>${esc(f.title)}</b><div class="mu sm" style="margin-top:3px">${esc(f.detail)}</div></div>`).join("") : `<div class="mu sm" style="padding:10px 0">Подозрительных признаков не обнаружено.</div>`;
-      const vt = x.engines && x.engines.virustotal;
-      sheet(`<h2>Результат проверки</h2><div style="display:flex;align-items:baseline;gap:8px;margin:12px 0"><b style="font-size:36px;color:${color}">${Number(x.score)||0}/100</b><b style="color:${color}">${title}</b></div><div style="height:8px;border-radius:99px;background:var(--sf2);overflow:hidden"><div style="height:100%;width:${Math.max(0,Math.min(100,Number(x.score)||0))}%;background:${color}"></div></div><p class="mu sm">${esc(x.format || "Неизвестный формат")} · ${fmt(x.size || 0)} байт · SHA-256: <span style="word-break:break-all">${esc(x.hash || "")}</span></p>${list}${vt ? `<div class="mu sm" style="margin-top:8px">VirusTotal: ${vt.malicious} вредоносных · ${vt.suspicious} подозрительных · ${vt.harmless} чистых движков</div>` : `<div class="mu sm" style="margin-top:8px">Дополнительная антивирусная проверка сейчас не подключена.</div>`}<p class="mu sm" style="margin-top:10px">${esc(x.disclaimer || "Результат проверки носит справочный характер.")}</p><button class="btn" data-a="unsheet">Готово</button>`);
-    } catch (e) {
-      const msg = String(e && e.message || e);
-      sheet(`<h2>Не удалось проверить файл</h2><p class="mu">${esc(msg === "file_too_large_for_cloud_api" ? "Telegram Bot API не дал скачать файл: для проверки файлов больше 20 МБ настрой локальный Bot API Server." : msg === "file_not_found" ? "Файл не найден или нет доступа к нему." : msg.slice(0,220))}</p><button class="btn sec" data-a="unsheet">Закрыть</button>`);
-    }
-  },
   cxsave: () => { const id = CX.id; ctxClose(); A.msave({ id }, {}); },
   cxsel: () => { const id = CX.id; ctxClose(); S.selm = true; S.sel = new Set([id]); selUI(); const n = $(`#cb .mr[data-mid="${id}"]`); n && n.classList.add("pick"); selCount(); },
   cxdel: () => { const id = CX.id; ctxClose(); S.sel = new Set([id]); setTimeout(() => A.delq(), 160); },
@@ -1965,7 +1949,7 @@ const A = {
   who: () => { try { peerSheet().catch(e => toast("Ошибка профиля: " + (e && e.message || e))); } catch (e) { toast("Ошибка профиля: " + (e && e.message || e)); } },
   restoreq: () => {
     if (!S.chat || S.owner) return;
-    sheet(`<h2>Восстановить архив?</h2><p class="mu">Выбери формат восстановления. Обычное восстановление отправляет содержимое сообщений без оформления. HTML-восстановление добавляет цветную цитату автора («Ты» или «Собеседник») и текст в скобках. Архив не изменяется.</p><button class="btn" data-a="restore" data-html="0">Восстановить</button><button class="btn sec" data-a="restore" data-html="1">Восстановить HTML</button><button class="btn sec" data-a="unsheet">Отмена</button>`);
+    sheet(`<h2>Восстановить архив</h2><p class="mu">Выбери, как отправить сообщения из архива. «Восстановить» — обычный текст. «Восстановить HTML» — подпись автора и оформление цитат: синий маркер для твоих сообщений, красный для собеседника. Дата и время не добавляются. Сам архив не изменяется.</p><button class="btn" data-a="restore" data-html="0">Восстановить</button><button class="btn sec" data-a="restore" data-html="1">Восстановить HTML</button><button class="btn sec" data-a="unsheet">Отмена</button>`);
   },
   restore: async (d, el) => {
     if (!S.chat || S.owner || DEMO) return toast("Восстановление доступно в своём архиве");
@@ -1986,7 +1970,7 @@ const A = {
       toast(done ? `Восстановлено: ${total} сообщений` : `Отправлено ${total}. Нажми эту же кнопку ещё раз для продолжения`);
     } catch (e) {
       if (cursor) localStorage.setItem(key, String(cursor));
-      toast(`Ошибка восстановления: ${String(e && e.message || e).slice(0, 130)}`);
+      toast(`Ошибка восстановления: ${String(e && e.message || e).replace(/^Error:\s*/, "").slice(0, 170)}`);
       el.disabled = false; el.textContent = htmlMode ? "Продолжить восстановление HTML" : "Продолжить восстановление";
     }
   },

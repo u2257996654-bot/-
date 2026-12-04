@@ -195,7 +195,7 @@ h1{font-size:28px;line-height:1.1;font-weight:600;letter-spacing:-.03em}
 .star{display:inline-flex;align-items:center;gap:5px;font-weight:600}.star svg{width:16px;height:16px;fill:currentColor;stroke:none}
 .nd::before{display:none}
 .msg .am{margin-top:6px;min-width:180px}
-.msg .am.stk{min-width:0}
+.msg .am.stkr{min-width:0}
 .msg img,.msg video{display:block;max-width:100%;border-radius:14px;-webkit-touch-callout:none}
 .msg video.vn{width:210px;height:210px;border-radius:50%;object-fit:cover;background:var(--sf2)}
 .msg .tgs{width:180px;height:180px}.msg .tgs svg{display:block;width:100%;height:100%}
@@ -824,6 +824,25 @@ canvas.zk-in{position:absolute;left:0;right:0;bottom:0;top:0;width:100%;height:1
 .cso-art.s1 .zs-c{animation:zkr1 .46s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.zs *,.zs-c,.zk *,.zk-c{animation:none!important}}
 
+/* ═══ v11: переписка как в Telegram, админский просмотр архива ═══ */
+.ch-b{overflow-x:hidden;overflow-anchor:none}
+.ch-b .day{position:static;top:auto;margin:14px 0 6px}
+#dayf{position:absolute;left:50%;z-index:7;transform:translate(-50%,-6px);padding:4px 12px;border-radius:99px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--bd);font-size:12px;font-weight:600;color:var(--tx);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s}
+#dayf.on{opacity:1;transform:translate(-50%,0)}
+.ch-f{padding:8px 12px 4px}
+.tabs{padding:3px;border-radius:16px}
+.tabs button{padding:5px 2px 4px;border-radius:13px}
+.tabs button b{font-size:15px}
+.ch-h{gap:10px;padding-left:10px;padding-right:10px}
+.ch-t{overflow:hidden}
+.ch-t b{font-size:16px;font-weight:600}
+.ownb{align-items:flex-start}
+.ownb>div{min-width:0;overflow-wrap:anywhere}
+.ownb+.btn.bad{margin:0 0 14px}
+.hint b{color:var(--tx);font-weight:650}
+#cb .am .mt .mb{width:34px;height:30px;padding:0;gap:0;justify-content:center;font-size:0}
+#cb .am .mt .mb svg{width:16px;height:16px}
+
 </style>
 </head>
 <body>
@@ -1013,6 +1032,7 @@ function demo(a, p) {
   if (a === "story_admin") return { season: "1", players: 3, stories: 14, last: null, rows: [{ id: 9, n: 7, name: "Алина", username: "alina" }, { id: 8, n: 5, name: "Макс", username: null }, { id: 7, n: 2, name: "Мама", username: null }] };
   if (a === "cases_state") return csFallbackState();
   if (a === "chat_counts") return { all: 842, deleted: 12, edited: 3, media: 40 };
+  if (a === "admin_wipe_archive" || a === "chat_wipe") return { ok: true, deleted: 128 };
   return { ok: true };
 }
 
@@ -1060,7 +1080,7 @@ function openAr() {
   S.arDeep = true; S.arName = AR.n; document.body.classList.add("ar-only"); A.owner({ id: AR.id }); return true;
 }
 function vChats() {
-  const head = `<div class="top"><h1>${S.arDeep ? "Архив" : "Чаты"}</h1>${S.owner ? `<button class="pill" data-a="ownback">${ic("back", 14)} ${S.arDeep ? "Закрыть" : "Назад"}</button>` : ""}</div>${S.arDeep && S.owner ? `<div class="ownb"><span>🔒</span><div>Архив пользователя <b>${esc(S.arName || "ID " + S.owner)}</b> · ID ${S.owner}<br><span class="mu sm">Только просмотр: ничего нельзя изменить или удалить</span></div></div>` : ""}`;
+  const head = `<div class="top"><h1>${S.arDeep ? "Архив" : "Чаты"}</h1>${S.owner ? `<button class="pill" data-a="ownback">${ic("back", 14)} ${S.arDeep ? "Закрыть" : "Назад"}</button>` : ""}</div>${S.owner ? `<div class="ownb"><span>🔒</span><div>Архив пользователя <b>${esc(S.arName || "ID " + S.owner)}</b> · ID ${S.owner}<br><span class="mu sm">Просмотр архива. Сообщения не меняются, чистить может только админ.</span></div></div>${S.chats && S.chats.length ? `<button class="btn bad" data-a="admall">${ic("trash", 18)}Очистить весь архив пользователя</button>` : ""}` : ""}`;
   const seg = ""; // общий список «Все пользователи» убран: чужой архив открывается только из профиля человека
   if (!S.chats) return head + seg + sk(5);
   const q = S.q.trim().toLowerCase();
@@ -1125,7 +1145,7 @@ function render() {
 
 /* ═══ переписка ═══ */
 /* реакции приходят из Telegram и только показываются: кто поставил (я или собеседник) и какую */
-const rxWho = u => (u != null && Number(u) === Number(S.owner || myId())) ? "Я" : ((S.chat && S.chat.n) || "?").trim().slice(0, 1).toUpperCase();
+const rxWho = u => (u != null && Number(u) === Number(S.owner || myId())) ? (S.owner ? String(S.arName || "В").trim().slice(0, 1).toUpperCase() : "Я") : ((S.chat && S.chat.n) || "?").trim().slice(0, 1).toUpperCase();
 const rxHtml = m => {
   const g = new Map();
   (m.reactions || []).forEach(x => { const r = typeof x === "string" ? { e: x, u: null } : x; if (!g.has(r.e)) g.set(r.e, []); g.get(r.e).push(r); });
@@ -1163,7 +1183,7 @@ function chatHtml() {
   const me = myId(); let out = "", last = null;
   const cc = S.cc || {}, EM = { all: "Сообщений нет", deleted: "Удалённых сообщений нет", edited: "Изменённых сообщений нет", media: "Медиа нет" };
   const tabs = [["all", "Все"], ["deleted", "Удалённые"], ["edited", "Изменённые"], ["media", "Медиа"]];
-  const flt = S.owner ? "" : `<div class="ch-f"><div class="tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" aria-selected="${S.mf === k}" class="${S.mf === k ? "on" : ""} ${k === "deleted" && cc.deleted > 0 ? "hot" : ""}" data-a="mf" data-k="${k}"><b class="num">${cc[k] == null ? "·" : fmt(cc[k])}</b><span>${t}</span></button>`).join("")}</div>${S.sq || S.mq ? `<label class="search" style="margin-top:8px">${ic("search")}<input id="mq" placeholder="Поиск в этом чате" value="${esc(S.mq)}" autocomplete="off"></label>` : ""}${S.mq ? `<div class="sres">${S.ld ? "Ищу…" : S.msgs.length ? `Найдено: ${fmt(S.msgs.length)}${S.more ? "+" : ""}. Тапни по сообщению, чтобы перейти к нему в переписке.` : "Ничего не найдено"}</div>` : ""}</div>`;
+  const flt = `<div class="ch-f"><div class="tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" aria-selected="${S.mf === k}" class="${S.mf === k ? "on" : ""} ${k === "deleted" && cc.deleted > 0 ? "hot" : ""}" data-a="mf" data-k="${k}"><b class="num">${cc[k] == null ? "·" : fmt(cc[k])}</b><span>${t}</span></button>`).join("")}</div>${S.sq || S.mq ? `<label class="search" style="margin-top:8px">${ic("search")}<input id="mq" placeholder="Поиск в этом чате" value="${esc(S.mq)}" autocomplete="off"></label>` : ""}${S.mq ? `<div class="sres">${S.ld ? "Ищу…" : S.msgs.length ? `Найдено: ${fmt(S.msgs.length)}${S.more ? "+" : ""}. Тапни по сообщению, чтобы перейти к нему в переписке.` : "Ничего не найдено"}</div>` : ""}</div>`;
   const ms = S.msgs;
   ms.forEach((m, i) => {
     const nd = !last || !sameDay(last, m.sent_at);
@@ -1179,9 +1199,10 @@ function chatHtml() {
   if (S.ld) out = `<div class="sk m"></div><div class="sk m r"></div><div class="sk m"></div><div class="sk m r"></div>`;
   else if (!S.msgs.length) out = `<div class="empty"><b>${S.mq ? "Ничего не найдено" : EM[S.mf] || "Ничего нет"}</b>${S.mq ? "Попробуй другое слово." : "В этом чате по этой вкладке пока пусто."}</div>`;
   else if (!S.owner && !S.mq && !hintSeen()) out = `<div class="hint" data-a="hintx">Зажми сообщение: меню. Свайп влево: удалить из архива</div>` + out;
+  else if (S.owner && !S.mq && S.mf === "all") out = `<div class="hint">Справа — <b>${esc(S.arName || "владелец архива")}</b>, слева — <b>${esc(c.n || "собеседник")}</b></div>` + out;
   const pu = S.pp && S.pp.peer && S.pp.peer.username;
-  const sub = (pu ? "@" + esc(pu) + " · " : "") + (cc.all != null ? `${fmt(cc.all)} сообщ.` : "архив");
-  return `<header class="ch-h"><button class="ib" data-a="close" aria-label="Назад">${ic("back")}</button><button class="ch-t" data-a="who" style="text-align:left"><b class="ell">${esc(c.n || "Чат")}</b><span class="mu ell" style="display:block">${sub}</span></button>${(() => { const sc = (S.chats || []).find(x => String(x.chat_id) === String(c.id)); return sc && sc.cur > 0 && !S.owner ? `<span class="stkc" style="height:30px;font-size:13px">${flame(18, { sparks: 2 })}${sc.cur}</span>` : ""; })()}${S.owner ? "" : `<button class="ib" data-a="chk" aria-label="Проверить собеседника">${ic("shield")}</button>`}<button class="ib" data-a="sq" aria-label="Поиск">${ic("search")}</button><button class="avb" data-a="who" aria-label="Профиль собеседника">${av(c.n, c.id, "s")}</button></header>${flt}<div class="ch-b ${S.selm ? "sel-on" : ""}" id="cb">${S.more && !S.ld ? `<button class="more" data-a="older">Показать ранние</button>` : ""}${out}${S.moreNew && !S.ld ? `<button class="more" data-a="newer">Показать новые</button>` : ""}</div><button class="fab" id="tobot" data-a="tobot" aria-label="Вниз">${ic("chev")}</button>${S.selm ? selBar() : ""}`;
+  const sub = S.owner ? `архив ${esc(S.arName || "ID " + S.owner)} · ${cc.all != null ? fmt(cc.all) + " сообщ." : "…"}` : (pu ? "@" + esc(pu) + " · " : "") + (cc.all != null ? `${fmt(cc.all)} сообщ.` : "архив");
+  return `<header class="ch-h"><button class="ib" data-a="close" aria-label="Назад">${ic("back")}</button><button class="ch-t" data-a="who" style="text-align:left"><b class="ell">${esc(c.n || "Чат")}</b><span class="mu ell" style="display:block">${sub}</span></button>${(() => { const sc = (S.chats || []).find(x => String(x.chat_id) === String(c.id)); return sc && sc.cur > 0 && !S.owner ? `<span class="stkc" style="height:30px;font-size:13px">${flame(18, { sparks: 2 })}${sc.cur}</span>` : ""; })()}${S.owner ? `<button class="ib ac" data-a="admchat" aria-label="Очистить чат">${ic("trash")}</button>` : `<button class="ib" data-a="chk" aria-label="Проверить собеседника">${ic("shield")}</button>`}<button class="ib" data-a="sq" aria-label="Поиск">${ic("search")}</button><button class="avb" data-a="who" aria-label="Профиль собеседника">${av(c.n, c.id, "s")}</button></header>${flt}<div class="ch-b ${S.selm ? "sel-on" : ""}" id="cb">${S.more && !S.ld ? `<button class="more" data-a="older">Показать ранние</button>` : ""}${out}${S.moreNew && !S.ld ? `<button class="more" data-a="newer">Показать новые</button>` : ""}</div><div id="dayf"></div><button class="fab" id="tobot" data-a="tobot" aria-label="Вниз">${ic("chev")}</button>${S.selm ? selBar() : ""}`;
 }
 /* ═══ выбор и удаление сообщений (из архива ZetGram) ═══ */
 const selBar = () => `<div class="selbar" id="selbar"><button class="btn sec" data-a="selall">Все</button><button class="btn bad" data-a="delq" id="selgo"${S.sel && S.sel.size ? "" : " disabled"}>${ic("trash", 18)}<span id="selcnt">${S.sel && S.sel.size ? "Удалить (" + S.sel.size + ")" : "Выбери сообщения"}</span></button><button class="btn sec" data-a="selmode">Отмена</button></div>`;
@@ -1217,7 +1238,7 @@ document.addEventListener("pointerdown", e => {
 document.addEventListener("pointermove", e => { if (LP && Math.hypot(e.clientX - LP.x, e.clientY - LP.y) > 10) lpStop(); }, { passive: true });
 ["pointerup", "pointercancel", "dragstart"].forEach(t => document.addEventListener(t, lpStop, { passive: true }));
 document.addEventListener("scroll", e => {
-  if (e.target && e.target.id === "cb") { lpStop(); fabUpd(); }
+  if (e.target && e.target.id === "cb") { lpStop(); fabUpd(); stickUpd(); dayFloat(); }
 }, true);
 document.addEventListener("contextmenu", e => {
   if (e.target.closest("#ctx")) return e.preventDefault();
@@ -1368,7 +1389,7 @@ async function loadMsgs(mode) { // без аргумента: свежие; true
   const before = older && S.msgs.length ? Math.min(...S.msgs.map(m => m.id)) : undefined;
   const after = newer && S.msgs.length ? Math.max(...S.msgs.map(m => m.id)) : undefined;
   const base = { chat_id: +c.id, limit: lim, before, after };
-  const r = S.owner ? await api("admin_messages", { owner_id: S.owner, ...base })
+  const r = S.owner ? await api("admin_messages", { owner_id: S.owner, ...base, filter: S.mf === "all" ? undefined : S.mf, q: S.mq || undefined })
     : await api("messages", { ...base, filter: S.mf === "all" ? undefined : S.mf, q: S.mq || undefined });
   const got = (r.messages || []).slice().reverse();
   if (newer) { S.msgs = [...S.msgs, ...got]; S.moreNew = !!r.moreNew; }
@@ -1400,12 +1421,12 @@ function flashMsg(id, now) {
 async function openChat(id, n) {
   const row = (S.chats || []).find(c => String(c.chat_id) === String(id));
   S.selm = false; S.sel = new Set();
-  S.chat = { id, n }; S.msgs = []; S.more = false; S.moreNew = false; S.mf = "all"; S.mq = ""; S.sq = false; S.ld = true; S.anim = true;
+  S.stick = true; S.chat = { id, n }; S.msgs = []; S.more = false; S.moreNew = false; S.mf = "all"; S.mq = ""; S.sq = false; S.ld = true; S.anim = true;
   S.cc = row ? { all: row.cnt, deleted: row.deleted_cnt } : {}; S.pp = null;
   api("chat_info", { chat_id: +id, ...(S.owner ? { owner_id: S.owner } : {}) }).then(r => { if (S.chat && String(S.chat.id) === String(id)) { S.pp = r; paintChat(false); } }).catch(() => {});
   const el = $("#chat"); el.innerHTML = chatHtml(); el.classList.add("open");
   try { tg.BackButton.show(); } catch (e) {}
-  if (!S.owner) api("chat_counts", { chat_id: +id }).then(r => {
+  api("chat_counts", { chat_id: +id, ...(S.owner ? { owner_id: S.owner } : {}) }).then(r => {
     if (!S.chat || String(S.chat.id) !== String(id)) return;
     for (const k of ["all", "deleted", "edited", "media"]) if (r && r[k] != null) S.cc[k] = r[k];
     paintChat(false);
@@ -1413,11 +1434,27 @@ async function openChat(id, n) {
   try { await loadMsgs(); } catch (e) { toast("Не удалось загрузить переписку"); }
   S.ld = false; paintChat(true);
 }
+let PROG = 0, dfT = 0;
+function stickUpd() { const cb = $("#cb"); if (cb) S.stick = cb.scrollHeight - cb.scrollTop - cb.clientHeight < 80; }
+function keepBottom() { const cb = $("#cb"); if (cb && S.stick && !S.selm) { PROG = Date.now(); cb.scrollTop = cb.scrollHeight; } }
+function dayFloat() { // дата, как в Telegram: появляется при прокрутке и гаснет сама
+  if (Date.now() - PROG < 150) return;
+  const cb = $("#cb"), f = $("#dayf"); if (!cb || !f || !S.msgs.length) return;
+  const top = cb.getBoundingClientRect().top; let cur = null;
+  for (const r of cb.querySelectorAll(".mr[data-mid]")) { if (r.getBoundingClientRect().bottom > top + 6) { cur = r; break; } }
+  if (!cur) return;
+  const m = S.msgs.find(x => String(x.id) === cur.dataset.mid); if (!m) return;
+  f.textContent = dayLabel(m.sent_at); f.style.top = (top - $("#chat").getBoundingClientRect().top + 8) + "px";
+  f.classList.add("on"); clearTimeout(dfT); dfT = setTimeout(() => f.classList.remove("on"), 1300);
+}
+{ let raf = 0; const k = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; keepBottom(); }); };
+  ["load", "loadeddata", "loadedmetadata"].forEach(ev => document.addEventListener(ev, e => { if (e.target && e.target.closest && e.target.closest("#cb")) k(); }, true));
+  new MutationObserver(() => { if (S.stick) k(); }).observe($("#chat"), { childList: true, subtree: true }); }
 function paintChat(bottom) {
   const el = $("#chat"), keep = $("#mq") && document.activeElement === $("#mq");
   const cb = $("#cb"), h = cb ? cb.scrollHeight - cb.scrollTop : 0;
   el.innerHTML = chatHtml();
-  const nb = $("#cb"); if (nb) nb.scrollTop = bottom ? nb.scrollHeight : nb.scrollHeight - h;
+  const nb = $("#cb"); PROG = Date.now(); if (nb) nb.scrollTop = bottom ? nb.scrollHeight : nb.scrollHeight - h; S.stick = !!bottom;
   observeMedia(); observeVoice(); rqThumbs(); fabUpd(); if (!S.ld) S.anim = false;
   if (keep) { const i = $("#mq"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
 }
@@ -1435,7 +1472,7 @@ const bodyP = m => { const b = body(m); return b ? `<p>${b}</p>` : ""; };
 function mediaHtml(m) {
   let h = "";
   if (m.type === "document") h += `<div class="fcard"><i>${ic("file", 18)}</i><div class="g"><b>Файл</b><span class="mu sm" style="display:block">Сохранится в чат с ботом</span></div><button class="mb" data-a="msave" data-id="${m.id}">${ic("share")}Сохранить</button></div>`;
-  else if (MEDIA.has(m.type)) h += `<div class="am${m.type === "sticker" ? " stk" : ""}" data-id="${m.id}" data-t="${m.type}"><div class="sk" style="height:${m.type === "video_note" ? 210 : m.type === "sticker" ? 150 : ["voice", "audio"].includes(m.type) ? 40 : 120}px"></div></div>`;
+  else if (MEDIA.has(m.type)) h += `<div class="am${m.type === "sticker" ? " stkr" : ""}" data-id="${m.id}" data-t="${m.type}"><div class="sk" style="height:${m.type === "video_note" ? 210 : m.type === "sticker" ? 150 : ["voice", "audio"].includes(m.type) ? 40 : 120}px"></div></div>`;
   if (VTYPES.has(m.type)) h += `<div class="vt" data-id="${m.id}">${VT[m.id] !== undefined ? vtBox(m.id, m.type) : `<span class="mu sm">${m.type === "animation" ? "Расшифровываю GIF…" : "Расшифровываю…"}</span>`}</div>`;
   return h;
 }
@@ -1491,7 +1528,7 @@ function getMedia(id, t) {
       let last;
       for (let i = 0; i < 3; i++) {
         try {
-          if (DEMO) { const r = await demo("media", { id }), blob = await (await fetch(r.src)).blob(); return { blob, kind: r.kind, url: URL.createObjectURL(blob) }; }
+          if (DEMO) { const r = await demo("media", { id }), blob = new Blob([decodeURIComponent(r.src.split(",")[1])], { type: "image/svg+xml" }); return { blob, kind: r.kind, url: URL.createObjectURL(blob) }; }
           const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-init-data": tg.initData }, body: JSON.stringify({ action: "media", raw: true, id, tz: -new Date().getTimezoneOffset() }) });
           if (!r.ok) { const j = await r.json().catch(() => ({})); const e = new Error(j.error || r.status); e.fatal = [404, 413].includes(r.status); throw e; }
           const blob = await r.blob();
@@ -1948,6 +1985,11 @@ const A = {
   tog: async d => { const u = S.me.user; u[d.k] = !u[d.k]; render(); hap(); try { await api("settings", { [d.k]: u[d.k] }); save("me", S.me); } catch (e) { u[d.k] = !u[d.k]; render(); toast("Настройка не сохранилась"); } },
   theme: d => { localStorage.setItem("zg:theme", d.k); applyTheme(); render(); hap(); },
   exp: async () => { try { await api("export"); toast("Файл отправлен в чат с ботом"); hap("medium"); } catch (e) { toast("Не удалось собрать файл"); } },
+  admchat: () => { hap(); const c = S.chat; if (!c || !S.owner) return; sheet(`<h2>Очистить чат?</h2><p class="mu">Вся переписка «${esc(c.n || "Чат")}» будет удалена из архива пользователя <b>${esc(S.arName || "ID " + S.owner)}</b>. Восстановить нельзя.</p><button class="btn bad" data-a="admchatgo">${ic("trash", 18)}Очистить этот чат</button><button class="btn sec" data-a="unsheet">Отмена</button>`); },
+  admchatgo: async () => { const c = S.chat; if (!c || !S.owner) return; unsheet(); try { const r = await api("chat_wipe", { owner_id: S.owner, chat_id: +c.id }, 45000); S.chats = (S.chats || []).filter(x => String(x.chat_id) !== String(c.id)); closeChat(); render(); toast("Чат очищен" + (r && r.deleted != null ? " · удалено " + r.deleted : "")); hap("medium"); } catch (e) { toast("Не удалось очистить чат"); } },
+  admall: () => { hap(); if (!S.owner) return; sheet(`<h2>Очистить весь архив?</h2><p class="mu">У пользователя <b>${esc(S.arName || "ID " + S.owner)}</b> будут удалены все чаты и сообщения вместе с сериями. Подписка и настройки останутся. Восстановить нельзя.</p><button class="btn bad" data-a="admall2">Продолжить</button><button class="btn sec" data-a="unsheet">Отмена</button>`); },
+  admall2: () => { if (!S.owner) return; hap("medium"); sheet(`<h2>Точно удалить всё?</h2><p class="mu">Последнее подтверждение. После этого в архиве <b>${esc(S.arName || "ID " + S.owner)}</b> не останется ничего.</p><button class="btn bad" data-a="admall3">${ic("trash", 18)}Да, очистить архив</button><button class="btn sec" data-a="unsheet">Отмена</button>`); },
+  admall3: async () => { if (!S.owner) return; unsheet(); try { const r = await api("admin_wipe_archive", { owner_id: S.owner }, 90000); S.chats = []; S.cerr = false; closeChat(); render(); toast("Архив очищен" + (r && r.deleted != null ? " · удалено " + r.deleted : "")); hap("medium"); } catch (e) { toast("Не удалось очистить архив"); } },
   wipeq: () => sheet(`<h2>Удалить все данные?</h2><p class="mu">Архив сообщений и настройки будут стёрты без возможности восстановления.</p><button class="btn bad" data-a="wipe">Удалить</button><button class="btn sec" data-a="unsheet">Отмена</button>`),
   unsheet,
   wipe: async () => { unsheet(); try { await api("wipe"); S.chats = []; localStorage.removeItem("zg:chats"); toast("Данные удалены"); refreshMe(); } catch (e) { toast("Не удалось удалить"); } },

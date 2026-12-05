@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src https://*.supabase.co https://telegram.org; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src https://*.supabase.co https://telegram.org; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0b0e13">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap">
@@ -843,6 +843,21 @@ canvas.zk-in{position:absolute;left:0;right:0;bottom:0;top:0;width:100%;height:1
 #cb .am .mt .mb{width:34px;height:30px;padding:0;gap:0;justify-content:center;font-size:0}
 #cb .am .mt .mb svg{width:16px;height:16px}
 
+/* файлы, большие вложения и стикеры — как в обычном чате */
+.fr{display:flex;align-items:center;gap:11px;min-width:210px;max-width:100%;padding:2px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fr .fi{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#3390ec;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.02em;overflow:hidden}
+.fr .g{flex:1;min-width:0}
+.fr b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr .sz{display:block;font-size:12.5px;opacity:.62;margin-top:1px}
+.pl{position:relative;display:block;border-radius:14px;overflow:hidden;background:var(--sf2);cursor:pointer;min-width:180px;min-height:120px}
+#chat #cb .msg .am .pl img{width:100%;max-height:340px;object-fit:cover;display:block}
+.pl .pb{position:absolute;inset:0;display:grid;place-items:center}
+.pl .pb i{width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.52);display:grid;place-items:center;color:#fff;font-size:20px;font-style:normal;padding-left:3px}
+.pl .pt{position:absolute;left:8px;top:8px;padding:3px 8px;border-radius:99px;background:rgba(0,0,0,.52);color:#fff;font-size:12px;font-weight:600}
+.msg .am.stkr .sk{background:none;animation:none;border-radius:0}
+#chat #cb .msg.bare,#chat #cb .msg.me.bare{background:none!important;background-image:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+#chat #cb .msg.bare::before,#chat #cb .msg.bare::after{display:none!important}
+
 </style>
 </head>
 <body>
@@ -1238,7 +1253,7 @@ document.addEventListener("pointerdown", e => {
 document.addEventListener("pointermove", e => { if (LP && Math.hypot(e.clientX - LP.x, e.clientY - LP.y) > 10) lpStop(); }, { passive: true });
 ["pointerup", "pointercancel", "dragstart"].forEach(t => document.addEventListener(t, lpStop, { passive: true }));
 document.addEventListener("scroll", e => {
-  if (e.target && e.target.id === "cb") { lpStop(); fabUpd(); stickUpd(); dayFloat(); }
+  if (e.target && e.target.id === "cb") { lpStop(); fabUpd(); if (Date.now() - PROG > 250) stickUpd(); dayFloat(); }
 }, true);
 document.addEventListener("contextmenu", e => {
   if (e.target.closest("#ctx")) return e.preventDefault();
@@ -1256,6 +1271,7 @@ function ctxOpen(mr) {
   const it = (a, t, i, c = "") => `<button class="cx-i ${c}" data-a="${a}"><span>${t}</span>${ic(i)}</button>`;
   const rows = [`<div class="cx-i inf">${dayLabel(m.sent_at)}, ${hm(m.sent_at)}${m.deleted_at ? " · удалено в " + hm(m.deleted_at) : ""}</div>`];
   if (m.text) rows.push(it("cxcopy", "Копировать", "copy"));
+  if (hasMedia(m)) rows.push(it("cxdl", "Скачать", "down"));
   if (own && hasMedia(m)) rows.push(it("cxsave", "Сохранить в чат с ботом", "share"));
   if (own) { rows.push(it("cxsel", "Выбрать", "pick")); rows.push(it("cxdel", "Удалить из архива", "trash", "red")); }
   rows.push(it("ctxclose", "Закрыть", "x"));
@@ -1469,10 +1485,27 @@ let vtSave = 0;
 const vtPersist = () => { clearTimeout(vtSave); vtSave = setTimeout(() => { const k = Object.keys(VT); if (k.length > 400) k.slice(0, k.length - 400).forEach(x => delete VT[x]); save("vt", VT); }, 600); };
 const EXT = { photo: "jpg", video_note: "mp4", video: "mp4", animation: "mp4", voice: "ogg", audio: "mp3", sticker: "webp" };
 const bodyP = m => { const b = body(m); return b ? `<p>${b}</p>` : ""; };
+const fmtSz = n => n >= 1048576 ? (n / 1048576).toFixed(n >= 10485760 ? 0 : 1).replace(".", ",") + " МБ" : Math.max(1, Math.round(n / 1024)) + " КБ";
+const fmtDur = x => { x = Math.round(x); return Math.floor(x / 60) + ":" + String(x % 60).padStart(2, "0"); };
+const BIGF = 20 * 1048576 - 1; // выше этого облачный Bot API файл боту не отдаёт
+const extOf = m => { const f = m.fm || {}, n = f.n || ""; return ((n.includes(".") ? n.split(".").pop() : (f.m || "").split("/")[1] || "") || "file").slice(0, 4).toUpperCase(); };
+const docKind = m => { const f = m.fm || {}, mt = f.m || "", n = (f.n || "").toLowerCase();
+  if (/^image\//.test(mt) || /\.(jpe?g|png|gif|webp)$/.test(n)) return "image";
+  if (/^video\//.test(mt) || /\.(mp4|mov|webm|m4v)$/.test(n)) return "video";
+  if (/^audio\//.test(mt) || /\.(mp3|ogg|oga|m4a|wav|opus)$/.test(n)) return "audio";
+  return f.m || f.n ? "file" : "unk"; };
+const fileRow = m => { const f = m.fm || {}; return `<div class="fr" data-a="docdl" data-id="${m.id}"><i class="fi">${esc(extOf(m))}</i><div class="g"><b>${esc(f.n || "Файл")}</b><span class="sz">${f.s ? fmtSz(f.s) : "документ"}${f.s > BIGF ? " · откроется в чате с ботом" : ""}</span></div></div>`; };
+const skel = m => { const f = m.fm || {}, t = m.type; let h = t === "video_note" ? 210 : t === "sticker" ? 150 : ["voice", "audio"].includes(t) ? 40 : 120;
+  if (f.w && f.h && !["sticker", "video_note", "voice", "audio"].includes(t)) h = Math.max(90, Math.min(340, Math.round(270 * f.h / f.w)));
+  return `<div class="sk" style="height:${h}px"></div>`; };
 function mediaHtml(m) {
-  let h = "";
-  if (m.type === "document") h += `<div class="fcard"><i>${ic("file", 18)}</i><div class="g"><b>Файл</b><span class="mu sm" style="display:block">Сохранится в чат с ботом</span></div><button class="mb" data-a="msave" data-id="${m.id}">${ic("share")}Сохранить</button></div>`;
-  else if (MEDIA.has(m.type)) h += `<div class="am${m.type === "sticker" ? " stkr" : ""}" data-id="${m.id}" data-t="${m.type}"><div class="sk" style="height:${m.type === "video_note" ? 210 : m.type === "sticker" ? 150 : ["voice", "audio"].includes(m.type) ? 40 : 120}px"></div></div>`;
+  let h = ""; const f = m.fm || {}, big = f.s && f.s > BIGF, dk = m.type === "document" ? docKind(m) : "";
+  if (m.type === "document" && (dk === "file" || (big && dk !== "image"))) h += fileRow(m);
+  else if (m.type === "document" || MEDIA.has(m.type)) {
+    const bigC = big && ["photo", "video", "video_note", "animation", "document"].includes(m.type);
+    const lazy = !bigC && f.th && f.s > 4194304 && (m.type === "video" || dk === "video");
+    h += `<div class="am${m.type === "sticker" ? " stkr" : ""}" data-id="${m.id}" data-t="${m.type}"${bigC ? ' data-big="1"' : ""}${lazy ? ' data-lazy="1"' : ""}>${skel(m)}</div>`;
+  }
   if (VTYPES.has(m.type)) h += `<div class="vt" data-id="${m.id}">${VT[m.id] !== undefined ? vtBox(m.id, m.type) : `<span class="mu sm">${m.type === "animation" ? "Расшифровываю GIF…" : "Расшифровываю…"}</span>`}</div>`;
   return h;
 }
@@ -1520,17 +1553,18 @@ async function loadVoice(n) {
 const MC = new Map(), mQ = { l: { busy: 0, max: 5, w: [] }, h: { busy: 0, max: 2, w: [] } };
 const mSlot = heavy => new Promise(res => { const q = heavy ? mQ.h : mQ.l; const go = () => { q.busy++; res(q); }; q.busy < q.max ? go() : q.w.push(go); });
 const mFree = q => { q.busy--; const n = q.w.shift(); n && n(); };
-function getMedia(id, t) {
-  if (MC.has(id)) return MC.get(id);
+function getMedia(id, t, thumb) {
+  const ck = thumb ? id + "t" : id;
+  if (MC.has(ck)) return MC.get(ck);
   const p = (async () => {
-    const slot = await mSlot(["video", "video_note", "animation"].includes(t));
+    const slot = await mSlot(!thumb && ["video", "video_note", "animation", "document"].includes(t));
     try {
       let last;
       for (let i = 0; i < 3; i++) {
         try {
           if (DEMO) { const r = await demo("media", { id }), blob = new Blob([decodeURIComponent(r.src.split(",")[1])], { type: "image/svg+xml" }); return { blob, kind: r.kind, url: URL.createObjectURL(blob) }; }
-          const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-init-data": tg.initData }, body: JSON.stringify({ action: "media", raw: true, id, tz: -new Date().getTimezoneOffset() }) });
-          if (!r.ok) { const j = await r.json().catch(() => ({})); const e = new Error(j.error || r.status); e.fatal = [404, 413].includes(r.status); throw e; }
+          const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-init-data": tg.initData }, body: JSON.stringify({ action: "media", raw: true, id, ...(thumb ? { thumb: true } : {}), tz: -new Date().getTimezoneOffset() }) });
+          if (!r.ok) { const j = await r.json().catch(() => ({})); const e = new Error(j.error || r.status); e.fatal = [404, 413].includes(r.status); e.status = r.status; throw e; }
           const blob = await r.blob();
           return { blob, kind: r.headers.get("x-kind") || (blob.type.startsWith("video") ? "video" : blob.type.startsWith("audio") ? "audio" : "image"), url: URL.createObjectURL(blob) };
         } catch (e) { last = e; if (e.fatal) break; await sleep(700 * (i + 1)); }
@@ -1538,7 +1572,7 @@ function getMedia(id, t) {
       throw last;
     } finally { mFree(slot); }
   })();
-  MC.set(id, p); p.catch(() => MC.delete(id));
+  MC.set(ck, p); p.catch(() => MC.delete(ck));
   return p;
 }
 let lotP;
@@ -1550,23 +1584,32 @@ const lottie = () => lotP ||= new Promise((ok, no) => {
 const gunzip = async blob => new Response(blob.stream().pipeThrough(new DecompressionStream("gzip"))).text();
 const saveBar = (id, local) => `<div class="mt"><button class="mb" data-a="msave" data-id="${id}">${ic("share")}Сохранить</button>${local ? `<button class="mb" data-a="mdl" data-id="${id}">${ic("down")}Скачать</button>` : ""}</div>`;
 const retryBtn = (n, t) => `<button class="rt" data-a="amedia" data-id="${n.dataset.id}">${t}</button>`;
+async function loadBig(n) { // файл больше 20 МБ: бот его скачать не может, показываем плитку с обложкой, по тапу Telegram пришлёт оригинал
+  const id = +n.dataset.id, t = n.dataset.t, m = S.msgs.find(x => x.id === id) || {}, f = m.fm || {};
+  let th = ""; try { th = (await getMedia(id, t, true)).url; } catch (e) { /* без обложки */ }
+  if (!n.isConnected) return;
+  const label = [f.s ? fmtSz(f.s) : "", f.d ? fmtDur(f.d) : ""].filter(Boolean).join(" · ");
+  n.innerHTML = `<div class="pl" data-a="msave" data-id="${id}"${f.w && f.h ? ` style="aspect-ratio:${f.w}/${f.h};max-height:340px"` : ""}>${th ? `<img alt="" src="${th}">` : ""}<div class="pb"><i>${["photo"].includes(t) ? "⤓" : "▶"}</i></div><span class="pt">${label || "Большой файл"}</span></div>`;
+}
 async function loadMedia(n) {
   const id = +n.dataset.id, t = n.dataset.t;
+  if (n.dataset.big) return loadBig(n);
+  if (n.dataset.lazy) { const mm = S.msgs.find(x => x.id === id) || {}, ff = mm.fm || {}; let th = ""; try { th = (await getMedia(id, t, true)).url; } catch (e) { /* без обложки */ }
+    if (!n.isConnected) return;
+    n.innerHTML = `<div class="pl" data-a="vplay" data-id="${id}">${th ? `<img alt="" src="${th}">` : ""}<div class="pb"><i>▶</i></div><span class="pt">${[ff.s ? fmtSz(ff.s) : "", ff.d ? fmtDur(ff.d) : ""].filter(Boolean).join(" · ")}</span></div>`; return; }
   let m;
   try { m = await getMedia(id, t); }
   catch (e) {
-    n.innerHTML = e && e.message === "too_big"
-      ? `<div class="fcard"><i>${ic("file", 18)}</i><div class="g"><b>Файл больше 20 МБ</b><span class="mu sm" style="display:block">Для просмотра прямо в архиве настрой локальный Telegram Bot API Server через BOT_API_BASE</span></div></div>${saveBar(id, false).replace("Сохранить", "Прислать в чат")}`
-      : /20.?МБ|too big|file is too big/i.test(String(e && e.message || e))
-        ? `<div class="fcard"><i>${ic("file", 18)}</i><div class="g"><b>Файл больше лимита облачного Bot API</b><span class="mu sm" style="display:block">Для просмотра в архиве нужен локальный Telegram Bot API Server и BOT_API_BASE</span></div></div>`
-        : retryBtn(n, "Не загрузилось, повторить");
+    if (e && (e.message === "too_big" || /20.?МБ|too big|file is too big/i.test(String(e.message || e)))) return loadBig(n);
+    n.innerHTML = retryBtn(n, "Не загрузилось, повторить");
     return;
   }
   if (!n.isConnected) return;
   const { url, blob, kind } = m;
   n.dataset.url = url;
-  const bar = saveBar(id, true);
+  const bar = ""; // кнопок под вложениями нет, как в обычном чате: «Сохранить» и «Скачать» в меню по долгому тапу
   try {
+    if (kind === "file") { const mm = S.msgs.find(x => x.id === id); n.innerHTML = mm ? fileRow(mm) : ""; return; }
     if (kind === "audio") {
       const N = 32, seed = id || 1;
       const bars = Array.from({ length: N }, (_, i) => `<b style="height:${25 + Math.round(Math.abs(Math.sin(seed * 7.3 + i * 1.7)) * 75)}%"></b>`).join("");
@@ -1585,7 +1628,7 @@ async function loadMedia(n) {
       return;
     }
     if (kind === "tgs") {
-      n.innerHTML = '<div class="tgs"></div>' + saveBar(id, false);
+      n.innerHTML = '<div class="tgs"></div>';
       const data = JSON.parse(await gunzip(blob)), L = await lottie();
       L.loadAnimation({ container: n.querySelector(".tgs"), renderer: "svg", loop: true, autoplay: true, animationData: data });
       return;
@@ -1791,7 +1834,7 @@ async function peerSheet() {
     + `<div>${rows.map(([l, v]) => `<button class="kv" data-a="cpy" data-v="${esc(v)}"><span>${l}</span><span>${esc(v)}</span></button>`).join("")}</div>`
     + (S.owner ? "" : `<div style="margin-top:6px">${tgl2("mute", "Мут собеседника", "Его сообщения удаляются сразу")}${tgl2("nomute", "Вне автоматизации", "Без мута, пауз и автоудаления")}</div>`)
     + (S.owner ? "" : `<button class="btn sec" style="margin-top:14px" data-a="chk">${ic("shield", 18)}Проверить на мошенника</button>`)
-    + `<button class="btn" style="margin-top:10px" data-a="wr" data-id="${esc(pp.id)}" data-u="${esc(un || "")}">Написать в Telegram</button><button class="btn sec" style="margin-top:10px" data-a="unsheet">Закрыть</button>`;
+    + `<button class="btn sec" style="margin-top:14px" data-a="expchat">${ic("share", 18)}Экспорт чата в HTML</button><button class="btn" style="margin-top:10px" data-a="wr" data-id="${esc(pp.id)}" data-u="${esc(un || "")}">Написать в Telegram</button><button class="btn sec" style="margin-top:10px" data-a="unsheet">Закрыть</button>`;
 }
 /* ═══ проверка собеседника на мошенника ═══ */
 const riskCol = (s, thin) => s >= 70 ? "#ff453a" : s >= 45 ? "#ff9f0a" : s >= 20 ? "#ffd60a" : thin ? "var(--mu)" : "#32d74b";
@@ -1990,6 +2033,27 @@ const A = {
   admall: () => { hap(); if (!S.owner) return; sheet(`<h2>Очистить весь архив?</h2><p class="mu">У пользователя <b>${esc(S.arName || "ID " + S.owner)}</b> будут удалены все чаты и сообщения вместе с сериями. Подписка и настройки останутся. Восстановить нельзя.</p><button class="btn bad" data-a="admall2">Продолжить</button><button class="btn sec" data-a="unsheet">Отмена</button>`); },
   admall2: () => { if (!S.owner) return; hap("medium"); sheet(`<h2>Точно удалить всё?</h2><p class="mu">Последнее подтверждение. После этого в архиве <b>${esc(S.arName || "ID " + S.owner)}</b> не останется ничего.</p><button class="btn bad" data-a="admall3">${ic("trash", 18)}Да, очистить архив</button><button class="btn sec" data-a="unsheet">Отмена</button>`); },
   admall3: async () => { if (!S.owner) return; unsheet(); try { const r = await api("admin_wipe_archive", { owner_id: S.owner }, 90000); S.chats = []; S.cerr = false; closeChat(); render(); toast("Архив очищен" + (r && r.deleted != null ? " · удалено " + r.deleted : "")); hap("medium"); } catch (e) { toast("Не удалось очистить архив"); } },
+  docdl: async (d, el) => {
+    const id = +d.id, m = S.msgs.find(x => x.id === id), f = (m && m.fm) || {};
+    if (DEMO) return toast("В демо-режиме скачивание недоступно");
+    if (f.s && f.s > BIGF) return A.msave({ id }, el);
+    toast("Загружаю файл…"); hap("light");
+    try {
+      const r = await getMedia(id, "document"), a = document.createElement("a");
+      a.href = r.url; a.download = f.n || ("file-" + id); document.body.appendChild(a); a.click(); a.remove();
+      toast("Если файл не скачался, зажми сообщение и выбери «Сохранить в чат с ботом»");
+    } catch (e) { if (e && e.message === "too_big") A.msave({ id }, el); else toast("Не удалось загрузить файл"); }
+  },
+  vplay: (d, el) => { const n = el.closest(".am"); if (!n) return; n.removeAttribute("data-lazy"); n.innerHTML = '<div class="sk" style="height:160px"></div>'; loadMedia(n); },
+  cxdl: () => { const m = cxMsg(); ctxClose(); if (!m) return; const n = $(`#cb .am[data-id="${m.id}"]`);
+    if (n && n.dataset.url) return A.mdl({ id: m.id }, n); A.docdl({ id: m.id }, n || document.body); },
+  expchat: async (d, el) => {
+    if (!S.chat) return; if (DEMO) return toast("В демо-режиме экспорт недоступен");
+    el.disabled = true; hap(); toast("Собираю файл…");
+    try { await api("export", { chat_id: +S.chat.id, ...(S.owner ? { owner_id: S.owner } : {}) }, 120000); toast("Файл отправлен в чат с ботом"); hap("medium"); }
+    catch (e) { toast(/empty/.test(String(e && e.message || e)) ? "В этом чате нет сообщений" : "Не удалось собрать файл"); }
+    el.disabled = false;
+  },
   wipeq: () => sheet(`<h2>Удалить все данные?</h2><p class="mu">Архив сообщений и настройки будут стёрты без возможности восстановления.</p><button class="btn bad" data-a="wipe">Удалить</button><button class="btn sec" data-a="unsheet">Отмена</button>`),
   unsheet,
   wipe: async () => { unsheet(); try { await api("wipe"); S.chats = []; localStorage.removeItem("zg:chats"); toast("Данные удалены"); refreshMe(); } catch (e) { toast("Не удалось удалить"); } },

@@ -8,6 +8,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap">
 <title>ZetGram</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ZetGram">
+<meta name="application-name" content="ZetGram">
+
 <link rel="preconnect" href="https://zdqhpnlpqxsilkpxjkxk.supabase.co" crossorigin>
 <script>
 /* Telegram SDK грузится в фоне и ничего не блокирует. initData берём прямо из адреса, поэтому приложение работает, даже если telegram.org медленный или закрыт. */
@@ -861,6 +869,20 @@ canvas.zk-in{position:absolute;left:0;right:0;bottom:0;top:0;width:100%;height:1
 </style>
 </head>
 <body>
+
+<style>
+#zg-install {
+  position:fixed; z-index:12; top:calc(env(safe-area-inset-top,0px) + 10px);
+  right:14px; min-height:38px; padding:0 15px; border-radius:99px;
+  color:#fff; background:#d62a21; border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 5px 22px rgba(0,0,0,.32); font:600 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:.01em; cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+#zg-install[hidden]{display:none}
+@media (display-mode:standalone) { #zg-install {display:none!important} }
+</style>
+<button id="zg-install" type="button">Установить</button>
+
 <main id="app"></main>
 <div id="flamedefs"></div><div id="cso" role="dialog" aria-label="Открытие кейса"></div>
 <nav class="nv" id="nv"></nav>
@@ -2638,5 +2660,66 @@ document.addEventListener("keydown", e => { if ($("#lb.on")) { if (e.key === "Es
   refreshMe().then(() => { if (!openAr()) loadChats(); }).catch(retry);
 })();
 </script>
+
+<script>
+/* ZetGram PWA: install prompt для поддерживаемых браузеров + инструкции для iOS/Safari */
+(() => {
+  const button = document.getElementById("zg-install");
+  if (!button) return;
+  let installPrompt = null;
+  const standalone = () =>
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+  const ua = navigator.userAgent || "";
+  const isIOS = /iphone|ipad|ipod/i.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  if (standalone()) { button.hidden = true; return; }
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    button.textContent = "Установить ZetGram";
+    button.hidden = false;
+  });
+
+  window.addEventListener("appinstalled", () => {
+    installPrompt = null;
+    button.hidden = true;
+    try { localStorage.setItem("zg-pwa-installed", "1"); } catch (_) {}
+  });
+
+  button.addEventListener("click", async () => {
+    if (standalone()) { button.hidden = true; return; }
+    if (installPrompt) {
+      installPrompt.prompt();
+      try { await installPrompt.userChoice; } catch (_) {}
+      installPrompt = null;
+      return;
+    }
+    if (isIOS) {
+      alert("Чтобы добавить ZetGram на экран «Домой»:\n\n1. Откройте эту страницу в Safari.\n2. Нажмите «Поделиться» (квадрат со стрелкой вверх).\n3. Выберите «На экран Домой» → «Добавить».\n\nВстроенный браузер Telegram для установки не подходит — откройте страницу в Safari.");
+      return;
+    }
+    if (/Macintosh|Mac OS X/i.test(ua)) {
+      alert("Откройте ZetGram в Safari и выберите меню «Файл» → «Добавить в Dock». В Chrome нажмите значок установки в адресной строке или выберите «Установить ZetGram» в меню браузера.");
+      return;
+    }
+    if (/Android/i.test(ua)) {
+      alert("Откройте ZetGram в Chrome, нажмите меню ⋮ и выберите «Установить приложение» или «Добавить на главный экран».");
+      return;
+    }
+    alert("Откройте меню браузера и выберите «Установить ZetGram» или «Установить приложение». В Microsoft Edge эта команда находится в меню «Приложения».");
+  });
+
+  if (!isIOS) button.hidden = false;
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(err => console.warn("ZetGram SW:", err));
+    });
+  }
+})();
+</script>
+
 </body>
 </html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZetGram">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>ZetGram</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#0b0e13;color:#f2f2f5;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
+main{width:100%;max-width:420px;text-align:center}
+.ic{width:132px;height:132px;border-radius:30px;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);display:block;margin:0 auto 20px}
+h1{margin:0 0 6px;font-size:28px;letter-spacing:.2px}
+p{margin:0 0 20px;color:#a3a7b3}
+button,a.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:0 18px;border:0;border-radius:16px;background:#f2f2f5;color:#0b0e13;font-family:inherit;font-weight:600;font-size:17px;line-height:1.2;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.sec,a.btn.sec{background:#1a1e27;color:#f2f2f5;margin-top:10px}
+button:active,a.btn:active{transform:scale(.98)}
+.hint{margin:18px 0 0;padding:14px 16px;border-radius:14px;background:#151922;color:#c9ccd6;font-size:15px;text-align:left;display:none}
+.hint b{color:#fff}
+.hint ol{margin:8px 0 0;padding-left:20px}
+.ok{color:#7ddc9a;font-weight:600;margin:0 0 14px;display:none}
+.small{margin-top:16px;font-size:13px;color:#7c8190}
+.small a{color:#a3a7b3}
+</style>
+</head>
+<body>
+<main>
+  <img class="ic" src="icons/icon-512.png" alt="ZetGram" width="132" height="132">
+  <h1>ZetGram</h1>
+  <p id="sub">Значок на рабочий стол в одно нажатие</p>
+  <div class="ok" id="ok">Готово! Значок добавлен. Запускай ZetGram прямо с него.</div>
+
+  <button id="install" type="button">Установить на рабочий стол</button>
+  <a class="btn sec" id="open" href="#">Открыть ZetGram в Telegram</a>
+
+  <div class="hint" id="hint-ios"><b>iPhone и iPad (Safari):</b>
+    <ol><li>Нажми «Поделиться» внизу экрана.</li><li>Выбери «На экран “Домой”».</li><li>Нажми «Добавить».</li></ol></div>
+  <div class="hint" id="hint-mac"><b>Mac (Safari):</b>
+    <ol><li>В меню выбери «Файл» → «Добавить в Dock».</li><li>Нажми «Добавить».</li></ol></div>
+  <div class="hint" id="hint-other"><b>Этот браузер не умеет ставить значок сам.</b> Открой эту страницу в Chrome или Edge либо скачай ярлык ниже.</div>
+
+  <div class="small" id="short">Или скачай ярлык: <a href="#" id="dl-win">для Windows</a> · <a href="#" id="dl-mac">для Mac</a></div>
+</main>
+
+<script>
+/* ═══ НАСТРОЙКА ═══
+   BOT_USERNAME — username твоего бота без @. Если ссылка из приложения передала ?b=..., оно главнее.
+   APP_NAME     — короткое имя Mini App из BotFather (для прямой ссылки t.me/бот/приложение).
+                  Если Mini App назначено «Main App» в BotFather, оставь пустым. */
+var BOT_USERNAME = "ZetGramBot";
+var APP_NAME = "";
+
+(function () {
+  var q = new URLSearchParams(location.search), b = q.get("b");
+  var bot = /^[A-Za-z0-9_]{4,32}$/.test(b || "") ? b : BOT_USERNAME;
+  var web = "https://t.me/" + bot + (APP_NAME ? "/" + APP_NAME : "") + "?startapp";
+  var tgl = "tg://resolve?domain=" + bot + (APP_NAME ? "&appname=" + APP_NAME : "") + "&startapp";
+  var $ = function (id) { return document.getElementById(id); };
+  var ua = navigator.userAgent || "";
+  var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var safari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(ua);
+  var mac = !ios && /Mac/.test(navigator.platform || "");
+  var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  var deferred = null;
+  $("open").href = web;
+
+  try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {}
+
+  // Запущено со значка на рабочем столе: сразу открываем Telegram
+  if (standalone) {
+    $("sub").textContent = "Открываю Telegram…";
+    $("install").style.display = "none"; $("short").style.display = "none";
+    setTimeout(function () { location.href = tgl; }, 150);
+    setTimeout(function () { $("sub").textContent = "Если Telegram не открылся, нажми кнопку ниже"; }, 1600);
+    return;
+  }
+
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; });
+  window.addEventListener("appinstalled", function () {
+    $("ok").style.display = "block"; $("install").style.display = "none"; $("short").style.display = "none";
+    ["hint-ios", "hint-mac", "hint-other"].forEach(function (id) { $(id).style.display = "none"; });
+  });
+
+  $("install").addEventListener("click", function () {
+    if (deferred) { deferred.prompt(); deferred.userChoice.finally(function () { deferred = null; }); return; }
+    ["hint-ios", "hint-mac", "hint-other"].forEach(function (id) { $(id).style.display = "none"; });
+    if (ios) $("hint-ios").style.display = "block";
+    else if (mac && safari) $("hint-mac").style.display = "block";
+    else $("hint-other").style.display = "block";
+  });
+
+  function dl(name, text, mime) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+  $("dl-win").addEventListener("click", function (e) { e.preventDefault(); dl("ZetGram.url", "[InternetShortcut]\r\nURL=" + web + "\r\n", "application/octet-stream"); });
+  $("dl-mac").addEventListener("click", function (e) { e.preventDefault();
+    dl("ZetGram.webloc", '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>URL</key><string>' + web + '</string></dict></plist>\n', "application/octet-stream"); });
+})();
+</script>
+</body>
+</html>

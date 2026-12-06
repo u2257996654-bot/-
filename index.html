@@ -2662,53 +2662,91 @@ document.addEventListener("keydown", e => { if ($("#lb.on")) { if (e.key === "Es
 </script>
 
 <script>
-/* ZetGram PWA: keep the install button visible; open the native prompt when supported */
+/* ZetGram PWA install: native browser prompt where available, native share sheet on iOS fallback. */
 (() => {
   const button = document.getElementById("zg-install");
   if (!button) return;
 
-  let installPrompt = null;
-  const standalone = () =>
+  let deferredPrompt = null;
+  const isStandalone = () =>
     window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-  if (standalone()) {
+  if (isStandalone()) {
     button.hidden = true;
     return;
   }
 
-  /* Keep the button visible even before the browser announces install availability. */
   button.hidden = false;
+  button.textContent = "Установить ZetGram";
 
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
-    installPrompt = event;
-    button.textContent = "Установить ZetGram";
+    deferredPrompt = event;
     button.hidden = false;
   });
 
-  button.addEventListener("click", async () => {
-    if (!installPrompt) return;
-    const promptEvent = installPrompt;
-    installPrompt = null;
-    try {
-      await promptEvent.prompt();
-      await promptEvent.userChoice;
-    } catch (error) {
-      console.warn("ZetGram install prompt:", error);
+  button.addEventListener("click", async event => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (isStandalone()) {
+      button.hidden = true;
+      return;
+    }
+
+    /* Chrome/Edge on Android, Windows and supported desktop browsers. */
+    if (deferredPrompt) {
+      const promptEvent = deferredPrompt;
+      deferredPrompt = null;
+      try {
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === "accepted") button.hidden = true;
+      } catch (error) {
+        console.warn("ZetGram installation prompt failed:", error);
+      }
+      return;
+    }
+
+    /* iOS has no web API to invoke "Add to Home Screen". Open the native share sheet. */
+    if (isIOS && navigator.share) {
+      try {
+        await navigator.share({
+          title: "ZetGram",
+          text: "ZetGram",
+          url: location.href
+        });
+      } catch (error) {
+        if (error && error.name !== "AbortError") {
+          console.warn("ZetGram share sheet failed:", error);
+        }
+      }
+      return;
+    }
+
+    /* Never leave the button silently unresponsive when the browser exposes no install API. */
+    const message = isIOS
+      ? "Этот браузер не поддерживает вызов установки приложения с сайта."
+      : "Браузер пока не предоставил системную установку ZetGram. Откройте сайт в поддерживаемом браузере и убедитесь, что сайт опубликован по HTTPS.";
+    if (typeof window.toast === "function") {
+      try { window.toast(message); } catch (_) { alert(message); }
+    } else {
+      alert(message);
     }
   });
 
   window.addEventListener("appinstalled", () => {
-    installPrompt = null;
+    deferredPrompt = null;
     button.hidden = true;
   });
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(err =>
-        console.warn("ZetGram service worker:", err)
-      );
+      navigator.serviceWorker.register("./sw.js", {scope: "./"})
+        .catch(error => console.warn("ZetGram service worker registration failed:", error));
     });
   }
 })();

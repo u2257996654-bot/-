@@ -878,6 +878,11 @@ canvas.zk-in{position:absolute;left:0;right:0;bottom:0;top:0;width:100%;height:1
 <script>
 /* ═══ адрес Edge Function ═══ */
 const API = "https://zdqhpnlpqxsilkpxjkxk.supabase.co/functions/v1/super-api";
+// PWA: register on the actual app page too (launcher registration alone is not enough on every host).
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {}), { once: true });
+}
+
 try { fetch(API, { method: "GET", mode: "no-cors", keepalive: true }); } catch (e) {}   // прогрев функции, пока рисуется интерфейс
 
 let tg = window.__tg || (window.Telegram && window.Telegram.WebApp);
@@ -1257,8 +1262,10 @@ document.addEventListener("pointerdown", e => {
 }, { passive: true });
 document.addEventListener("pointermove", e => { if (LP && Math.hypot(e.clientX - LP.x, e.clientY - LP.y) > 10) lpStop(); }, { passive: true });
 ["pointerup", "pointercancel", "dragstart"].forEach(t => document.addEventListener(t, lpStop, { passive: true }));
+document.addEventListener("wheel", e => { if (e.target && e.target.closest && e.target.closest("#cb")) userScrollUntil = Date.now() + 1200; }, { passive: true, capture: true });
+document.addEventListener("touchstart", e => { if (e.target && e.target.closest && e.target.closest("#cb")) userScrollUntil = Date.now() + 1200; }, { passive: true, capture: true });
 document.addEventListener("scroll", e => {
-  if (e.target && e.target.id === "cb") { lpStop(); fabUpd(); if (Date.now() - PROG > 250) stickUpd(); dayFloat(); }
+  if (e.target && e.target.id === "cb") { lpStop(); fabUpd(); if (Date.now() - PROG > 250) { userScrollUntil = Date.now() + 900; stickUpd(); } dayFloat(); }
 }, true);
 document.addEventListener("contextmenu", e => {
   if (e.target.closest("#ctx")) return e.preventDefault();
@@ -1440,6 +1447,7 @@ function flashMsg(id, now) {
   n.classList.remove("flash"); n.offsetWidth; n.classList.add("flash"); hap("light"); setTimeout(() => n.classList.remove("flash"), 2000);
 }
 async function openChat(id, n) {
+  olderBusy = false; userScrollUntil = 0;
   const row = (S.chats || []).find(c => String(c.chat_id) === String(id));
   S.selm = false; S.sel = new Set();
   S.stick = true; S.chat = { id, n }; S.msgs = []; S.more = false; S.moreNew = false; S.mf = "all"; S.mq = ""; S.sq = false; S.ld = true; S.anim = true;
@@ -1457,7 +1465,7 @@ async function openChat(id, n) {
 }
 let PROG = 0, dfT = 0;
 function stickUpd() { const cb = $("#cb"); if (cb) S.stick = cb.scrollHeight - cb.scrollTop - cb.clientHeight < 80; }
-function keepBottom() { const cb = $("#cb"); if (cb && S.stick && !S.selm) { PROG = Date.now(); cb.scrollTop = cb.scrollHeight; } }
+function keepBottom() { const cb = $("#cb"); if (cb && S.stick && !S.selm && Date.now() > userScrollUntil) { PROG = Date.now(); cb.scrollTop = cb.scrollHeight; } }
 function dayFloat() { // дата, как в Telegram: появляется при прокрутке и гаснет сама
   if (Date.now() - PROG < 150) return;
   const cb = $("#cb"), f = $("#dayf"); if (!cb || !f || !S.msgs.length) return;
@@ -1470,12 +1478,30 @@ function dayFloat() { // дата, как в Telegram: появляется пр
 }
 { let raf = 0; const k = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; keepBottom(); }); };
   ["load", "loadeddata", "loadedmetadata"].forEach(ev => document.addEventListener(ev, e => { if (e.target && e.target.closest && e.target.closest("#cb")) k(); }, true));
-  new MutationObserver(() => { if (S.stick) k(); }).observe($("#chat"), { childList: true, subtree: true }); }
+  new MutationObserver(() => { if (S.stick && Date.now() > userScrollUntil) k(); }).observe($("#chat"), { childList: true, subtree: true }); }
+let userScrollUntil = 0, olderBusy = false;
+function captureChatAnchor() {
+  const cb = $("#cb"); if (!cb) return null;
+  const top = cb.getBoundingClientRect().top;
+  const node = [...cb.querySelectorAll(".mr[data-mid]")].find(n => n.getBoundingClientRect().bottom > top + 1);
+  return node ? { id: Number(node.dataset.mid), top: node.getBoundingClientRect().top } : null;
+}
+function restoreChatAnchor(anchor) {
+  if (!anchor) return;
+  requestAnimationFrame(() => {
+    const cb = $("#cb"), node = cb && cb.querySelector(`.mr[data-mid="${anchor.id}"]`);
+    if (!cb || !node) return;
+    cb.scrollTop += node.getBoundingClientRect().top - anchor.top;
+    S.stick = false; PROG = Date.now();
+  });
+}
 function paintChat(bottom) {
   const el = $("#chat"), keep = $("#mq") && document.activeElement === $("#mq");
   const cb = $("#cb"), h = cb ? cb.scrollHeight - cb.scrollTop : 0;
   el.innerHTML = chatHtml();
-  const nb = $("#cb"); PROG = Date.now(); if (nb) nb.scrollTop = bottom ? nb.scrollHeight : nb.scrollHeight - h; S.stick = !!bottom;
+  const nb = $("#cb"); PROG = Date.now();
+  if (nb) nb.scrollTop = bottom ? nb.scrollHeight : Math.max(0, nb.scrollHeight - h);
+  S.stick = !!bottom;
   observeMedia(); observeVoice(); rqThumbs(); fabUpd(); if (!S.ld) S.anim = false;
   if (keep) { const i = $("#mq"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
 }
@@ -1909,7 +1935,13 @@ const A = {
   cf: d => { S.cf = d.k; render(); },
   open: d => { hap(); openChat(d.id, d.n); },
   close: closeChat,
-  older: async () => { try { await loadMsgs(true); paintChat(false); } catch (e) { toast("Не удалось загрузить"); } },
+  older: async () => {
+    if (olderBusy || !S.chat || !S.more) return;
+    olderBusy = true; const anchor = captureChatAnchor(); S.stick = false;
+    try { await loadMsgs(true); paintChat(false); restoreChatAnchor(anchor); }
+    catch (e) { toast("Не удалось загрузить"); }
+    finally { olderBusy = false; }
+  },
   mf: async d => {
     if (S.mf === d.k && !S.ld && !d.force) return;
     S.mf = d.k; S.ld = true; S.anim = true; hap("light"); const t = ++S.rq; paintChat(true);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src https://*.supabase.co https://telegram.org; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src https://*.supabase.co https://telegram.org; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0b0e13">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="zg-favicon-32.png">
@@ -862,6 +862,12 @@ canvas.zk-in{position:absolute;left:0;right:0;bottom:0;top:0;width:100%;height:1
 #chat #cb .msg.bare,#chat #cb .msg.me.bare{background:none!important;background-image:none!important;box-shadow:none!important;border:0!important;padding:0!important}
 #chat #cb .msg.bare::before,#chat #cb .msg.bare::after{display:none!important}
 
+/* ═══ v12: производительность ═══ */
+#cb .sk{animation:none!important}
+body:has(#chat.open)::after{animation:none!important}
+body:has(#chat.open) .em,body:has(#chat.open) .fl *{animation:none!important}
+html.scr body::after,html.scr .em,html.scr .fl,html.scr .fl *,html.scr svg g{animation-play-state:paused!important}
+
 </style>
 </head>
 <body>
@@ -878,11 +884,6 @@ canvas.zk-in{position:absolute;left:0;right:0;bottom:0;top:0;width:100%;height:1
 <script>
 /* ═══ адрес Edge Function ═══ */
 const API = "https://zdqhpnlpqxsilkpxjkxk.supabase.co/functions/v1/super-api";
-// PWA: register on the actual app page too (launcher registration alone is not enough on every host).
-if ("serviceWorker" in navigator && location.protocol === "https:") {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {}), { once: true });
-}
-
 try { fetch(API, { method: "GET", mode: "no-cors", keepalive: true }); } catch (e) {}   // прогрев функции, пока рисуется интерфейс
 
 let tg = window.__tg || (window.Telegram && window.Telegram.WebApp);
@@ -1262,10 +1263,8 @@ document.addEventListener("pointerdown", e => {
 }, { passive: true });
 document.addEventListener("pointermove", e => { if (LP && Math.hypot(e.clientX - LP.x, e.clientY - LP.y) > 10) lpStop(); }, { passive: true });
 ["pointerup", "pointercancel", "dragstart"].forEach(t => document.addEventListener(t, lpStop, { passive: true }));
-document.addEventListener("wheel", e => { if (e.target && e.target.closest && e.target.closest("#cb")) userScrollUntil = Date.now() + 1200; }, { passive: true, capture: true });
-document.addEventListener("touchstart", e => { if (e.target && e.target.closest && e.target.closest("#cb")) userScrollUntil = Date.now() + 1200; }, { passive: true, capture: true });
 document.addEventListener("scroll", e => {
-  if (e.target && e.target.id === "cb") { lpStop(); fabUpd(); if (Date.now() - PROG > 250) { userScrollUntil = Date.now() + 900; stickUpd(); } dayFloat(); }
+  if (e.target && e.target.id === "cb") { lpStop(); if (!isProg(e.target)) stickUpd(); if (!scrRaf) scrRaf = requestAnimationFrame(() => { scrRaf = 0; fabUpd(); dayFloat(); }); }
 }, true);
 document.addEventListener("contextmenu", e => {
   if (e.target.closest("#ctx")) return e.preventDefault();
@@ -1447,7 +1446,6 @@ function flashMsg(id, now) {
   n.classList.remove("flash"); n.offsetWidth; n.classList.add("flash"); hap("light"); setTimeout(() => n.classList.remove("flash"), 2000);
 }
 async function openChat(id, n) {
-  olderBusy = false; userScrollUntil = 0;
   const row = (S.chats || []).find(c => String(c.chat_id) === String(id));
   S.selm = false; S.sel = new Set();
   S.stick = true; S.chat = { id, n }; S.msgs = []; S.more = false; S.moreNew = false; S.mf = "all"; S.mq = ""; S.sq = false; S.ld = true; S.anim = true;
@@ -1463,45 +1461,46 @@ async function openChat(id, n) {
   try { await loadMsgs(); } catch (e) { toast("Не удалось загрузить переписку"); }
   S.ld = false; paintChat(true);
 }
-let PROG = 0, dfT = 0;
+// во время прокрутки замораживаем декоративные анимации, после остановки возвращаем
+document.addEventListener("scroll", () => { document.documentElement.classList.add("scr"); clearTimeout(scT); scT = setTimeout(() => document.documentElement.classList.remove("scr"), 180); }, { capture: true, passive: true });
+let PROGY = -1, PROGT = 0, dfT = 0, UIT = 0, TOUCH = 0, scrRaf = 0, scT = 0;
+// код прокручивает ленту только через progScroll: так мы знаем, какое положение поставили сами
+const progScroll = (cb, y) => { cb.scrollTop = y; PROGY = cb.scrollTop; PROGT = Date.now(); };
+const isProg = cb => Math.abs(cb.scrollTop - PROGY) <= 2 && Date.now() - PROGT < 500;
 function stickUpd() { const cb = $("#cb"); if (cb) S.stick = cb.scrollHeight - cb.scrollTop - cb.clientHeight < 80; }
-function keepBottom() { const cb = $("#cb"); if (cb && S.stick && !S.selm && Date.now() > userScrollUntil) { PROG = Date.now(); cb.scrollTop = cb.scrollHeight; } }
+// «держим низ» работает, только пока человек у самого низа и не трогает ленту
+function keepBottom() { const cb = $("#cb"); if (!cb || !S.stick || S.selm || TOUCH || Date.now() - UIT < 350) return; progScroll(cb, cb.scrollHeight); }
+["touchstart", "wheel", "pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, e => {
+  if (e.target && e.target.closest && e.target.closest("#cb")) { UIT = Date.now(); if (ev === "touchstart") TOUCH = 1; }
+}, { capture: true, passive: true }));
+["touchend", "touchcancel"].forEach(ev => document.addEventListener(ev, () => { TOUCH = 0; UIT = Date.now(); }, { capture: true, passive: true }));
 function dayFloat() { // дата, как в Telegram: появляется при прокрутке и гаснет сама
-  if (Date.now() - PROG < 150) return;
-  const cb = $("#cb"), f = $("#dayf"); if (!cb || !f || !S.msgs.length) return;
-  const top = cb.getBoundingClientRect().top; let cur = null;
-  for (const r of cb.querySelectorAll(".mr[data-mid]")) { if (r.getBoundingClientRect().bottom > top + 6) { cur = r; break; } }
-  if (!cur) return;
-  const m = S.msgs.find(x => String(x.id) === cur.dataset.mid); if (!m) return;
+  const cb = $("#cb"), f = $("#dayf"); if (!cb || !f || !S.msgs.length || isProg(cb)) return;
+  const top = cb.getBoundingClientRect().top, rows = cb.querySelectorAll(".mr[data-mid]"); if (!rows.length) return;
+  let lo = 0, hi = rows.length - 1; // бинарный поиск первой строки, которая видна сверху: без обхода всех сообщений на каждый кадр
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (rows[mid].getBoundingClientRect().bottom > top + 6) hi = mid; else lo = mid + 1; }
+  const m = S.msgs.find(x => String(x.id) === rows[lo].dataset.mid); if (!m) return;
   f.textContent = dayLabel(m.sent_at); f.style.top = (top - $("#chat").getBoundingClientRect().top + 8) + "px";
   f.classList.add("on"); clearTimeout(dfT); dfT = setTimeout(() => f.classList.remove("on"), 1300);
 }
 { let raf = 0; const k = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; keepBottom(); }); };
   ["load", "loadeddata", "loadedmetadata"].forEach(ev => document.addEventListener(ev, e => { if (e.target && e.target.closest && e.target.closest("#cb")) k(); }, true));
-  new MutationObserver(() => { if (S.stick && Date.now() > userScrollUntil) k(); }).observe($("#chat"), { childList: true, subtree: true }); }
-let userScrollUntil = 0, olderBusy = false;
-function captureChatAnchor() {
-  const cb = $("#cb"); if (!cb) return null;
-  const top = cb.getBoundingClientRect().top;
-  const node = [...cb.querySelectorAll(".mr[data-mid]")].find(n => n.getBoundingClientRect().bottom > top + 1);
-  return node ? { id: Number(node.dataset.mid), top: node.getBoundingClientRect().top } : null;
-}
-function restoreChatAnchor(anchor) {
-  if (!anchor) return;
-  requestAnimationFrame(() => {
-    const cb = $("#cb"), node = cb && cb.querySelector(`.mr[data-mid="${anchor.id}"]`);
-    if (!cb || !node) return;
-    cb.scrollTop += node.getBoundingClientRect().top - anchor.top;
-    S.stick = false; PROG = Date.now();
+  new MutationObserver(ms => { if (S.stick && ms.some(m => m.target.closest && m.target.closest("#cb"))) k(); }).observe($("#chat"), { childList: true, subtree: true }); }
+// когда фото или видео выше экрана меняет высоту, сдвигаем ленту на разницу: картинка не «выталкивает» то, что человек читает
+{ const H = new WeakMap();
+  const ro = new ResizeObserver(es => {
+    const cb = $("#cb"); let d = 0;
+    if (cb && !S.stick) { const top = cb.getBoundingClientRect().top;
+      for (const en of es) { const h = en.contentRect.height, old = H.get(en.target); if (old != null && old !== h && en.target.getBoundingClientRect().top <= top) d += h - old; } }
+    for (const en of es) H.set(en.target, en.contentRect.height);
+    if (d && cb) progScroll(cb, cb.scrollTop + d);
   });
-}
+  window.__roObs = () => { $$("#cb .am, #cb .vt").forEach(n => ro.observe(n)); }; }
 function paintChat(bottom) {
   const el = $("#chat"), keep = $("#mq") && document.activeElement === $("#mq");
   const cb = $("#cb"), h = cb ? cb.scrollHeight - cb.scrollTop : 0;
   el.innerHTML = chatHtml();
-  const nb = $("#cb"); PROG = Date.now();
-  if (nb) nb.scrollTop = bottom ? nb.scrollHeight : Math.max(0, nb.scrollHeight - h);
-  S.stick = !!bottom;
+  const nb = $("#cb"); if (nb) progScroll(nb, bottom ? nb.scrollHeight : nb.scrollHeight - h); S.stick = !!bottom; if (window.__roObs) window.__roObs();
   observeMedia(); observeVoice(); rqThumbs(); fabUpd(); if (!S.ld) S.anim = false;
   if (keep) { const i = $("#mq"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
 }
@@ -1930,18 +1929,13 @@ function retry() {
 }
 
 /* ═══ действия ═══ */
+const adminErr = (e, f) => { const m = String(e && e.message || e); return /reauth/.test(m) ? "Закрой и снова открой Mini App: для очистки нужен свежий вход" : /rate_limited/.test(m) ? "Слишком часто, подожди немного" : f; };
 const A = {
   tab: d => { S.tab = d.k; render(); hap("light"); if (d.k === "chats" && !S.chats) loadChats(); if (d.k === "prof") { loadStory(); loadRef(); } if (d.k === "cases") loadCases(); $("#app").scrollTop = 0; },
   cf: d => { S.cf = d.k; render(); },
   open: d => { hap(); openChat(d.id, d.n); },
   close: closeChat,
-  older: async () => {
-    if (olderBusy || !S.chat || !S.more) return;
-    olderBusy = true; const anchor = captureChatAnchor(); S.stick = false;
-    try { await loadMsgs(true); paintChat(false); restoreChatAnchor(anchor); }
-    catch (e) { toast("Не удалось загрузить"); }
-    finally { olderBusy = false; }
-  },
+  older: async () => { try { await loadMsgs(true); paintChat(false); } catch (e) { toast("Не удалось загрузить"); } },
   mf: async d => {
     if (S.mf === d.k && !S.ld && !d.force) return;
     S.mf = d.k; S.ld = true; S.anim = true; hap("light"); const t = ++S.rq; paintChat(true);
@@ -2076,10 +2070,10 @@ const A = {
   theme: d => { localStorage.setItem("zg:theme", d.k); applyTheme(); render(); hap(); },
   exp: async () => { try { await api("export"); toast("Файл отправлен в чат с ботом"); hap("medium"); } catch (e) { toast("Не удалось собрать файл"); } },
   admchat: () => { hap(); const c = S.chat; if (!c || !S.owner) return; sheet(`<h2>Очистить чат?</h2><p class="mu">Вся переписка «${esc(c.n || "Чат")}» будет удалена из архива пользователя <b>${esc(S.arName || "ID " + S.owner)}</b>. Восстановить нельзя.</p><button class="btn bad" data-a="admchatgo">${ic("trash", 18)}Очистить этот чат</button><button class="btn sec" data-a="unsheet">Отмена</button>`); },
-  admchatgo: async () => { const c = S.chat; if (!c || !S.owner) return; unsheet(); try { const r = await api("chat_wipe", { owner_id: S.owner, chat_id: +c.id }, 45000); S.chats = (S.chats || []).filter(x => String(x.chat_id) !== String(c.id)); closeChat(); render(); toast("Чат очищен" + (r && r.deleted != null ? " · удалено " + r.deleted : "")); hap("medium"); } catch (e) { toast("Не удалось очистить чат"); } },
+  admchatgo: async () => { const c = S.chat; if (!c || !S.owner) return; unsheet(); try { const r = await api("chat_wipe", { owner_id: S.owner, chat_id: +c.id }, 45000); S.chats = (S.chats || []).filter(x => String(x.chat_id) !== String(c.id)); closeChat(); render(); toast("Чат очищен" + (r && r.deleted != null ? " · удалено " + r.deleted : "")); hap("medium"); } catch (e) { toast(adminErr(e, "Не удалось очистить чат")); } },
   admall: () => { hap(); if (!S.owner) return; sheet(`<h2>Очистить весь архив?</h2><p class="mu">У пользователя <b>${esc(S.arName || "ID " + S.owner)}</b> будут удалены все чаты и сообщения вместе с сериями. Подписка и настройки останутся. Восстановить нельзя.</p><button class="btn bad" data-a="admall2">Продолжить</button><button class="btn sec" data-a="unsheet">Отмена</button>`); },
   admall2: () => { if (!S.owner) return; hap("medium"); sheet(`<h2>Точно удалить всё?</h2><p class="mu">Последнее подтверждение. После этого в архиве <b>${esc(S.arName || "ID " + S.owner)}</b> не останется ничего.</p><button class="btn bad" data-a="admall3">${ic("trash", 18)}Да, очистить архив</button><button class="btn sec" data-a="unsheet">Отмена</button>`); },
-  admall3: async () => { if (!S.owner) return; unsheet(); try { const r = await api("admin_wipe_archive", { owner_id: S.owner }, 90000); S.chats = []; S.cerr = false; closeChat(); render(); toast("Архив очищен" + (r && r.deleted != null ? " · удалено " + r.deleted : "")); hap("medium"); } catch (e) { toast("Не удалось очистить архив"); } },
+  admall3: async () => { if (!S.owner) return; unsheet(); try { const r = await api("admin_wipe_archive", { owner_id: S.owner }, 90000); S.chats = []; S.cerr = false; closeChat(); render(); toast("Архив очищен" + (r && r.deleted != null ? " · удалено " + r.deleted : "")); hap("medium"); } catch (e) { toast(adminErr(e, "Не удалось очистить архив")); } },
   docdl: async (d, el) => {
     const id = +d.id, m = S.msgs.find(x => x.id === id), f = (m && m.fm) || {};
     if (DEMO) return toast("В демо-режиме скачивание недоступно");
@@ -2098,7 +2092,7 @@ const A = {
     if (!S.chat) return; if (DEMO) return toast("В демо-режиме экспорт недоступен");
     el.disabled = true; hap(); toast("Собираю файл…");
     try { await api("export", { chat_id: +S.chat.id, ...(S.owner ? { owner_id: S.owner } : {}) }, 120000); toast("Файл отправлен в чат с ботом"); hap("medium"); }
-    catch (e) { toast(/empty/.test(String(e && e.message || e)) ? "В этом чате нет сообщений" : "Не удалось собрать файл"); }
+    catch (e) { toast(/empty/.test(String(e && e.message || e)) ? "В этом чате нет сообщений" : adminErr(e, "Не удалось собрать файл")); }
     el.disabled = false;
   },
   a2hs: () => {

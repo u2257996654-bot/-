@@ -1021,7 +1021,9 @@ async function api(action, p = {}, ms) {
       const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-init-data": tg.initData }, body, signal: ac.signal });
       const j = await r.json().catch(() => ({}));
       if (r.status >= 500 && i < N - 1) { last = new Error(j.error || r.status); await sleep(400 * (i + 1)); continue; }
-      if (j.error === "limited") toast("Доступ ограничен");
+      if (j && Array.isArray(j.messages)) for (const m of j.messages) if (m && m.transcription && VTYPES.has(m.type) && VT[m.id] === undefined) VT[m.id] = m.transcription; // расшифровки приходят вместе с сообщениями
+      if (j.error === "unauthorized") toast("Сессия устарела: закрой и снова открой приложение");
+      else if (j.error === "limited") toast("Доступ ограничен");
       else if (j.error === "verify") toast("Открой чат с ботом, отправь /start и пройди проверку");
       else if (j.error === "not_connected") toast("Сначала подключи бота: Настройки → Изменить профиль → Автоматизация чатов");
       if (!r.ok) throw Object.assign(new Error(j.error || r.status), { final: true });
@@ -2520,7 +2522,7 @@ const dTxt = d => d > 0 ? `${d} ${plural(d, ["день", "дня", "дней"])}
 const starSvg = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
 const cmode = () => S.cmode || (S.cmode = load("cmode") || "demo");
 const cases = () => S.cs || csFallbackState();
-function leftTxt(ms) { const h = Math.floor(ms / 36e5), m = Math.ceil((ms % 36e5) / 6e4); return h ? `${h} ч ${m} м` : `${m} м`; }
+function leftTxt(ms) { const d = Math.floor(ms / 864e5), h = Math.floor((ms % 864e5) / 36e5), m = Math.ceil((ms % 36e5) / 6e4); return d ? `${d} д ${h} ч` : h ? `${h} ч ${m} м` : `${m} м`; }
 function csCard(id, name, lab, cls, sd, top) {
   const [, , g, , rk] = CS_PAL[id], hi = rk >= 3;
   const rks = [0, 1, 2, 3, 4].map(i => `<svg viewBox="0 0 24 24" class="${i < rk ? "" : "off"}"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>`).join("");
@@ -2559,7 +2561,7 @@ function csInfo(id) {
   if (id === "free") btn = demo ? `<button class="btn" data-a="csopen" data-id="free">Попробовать (демо)</button>` : cs.free.ready ? `<button class="btn" data-a="csopen" data-id="free">Открыть бесплатно</button>` : `<button class="btn sec" disabled style="opacity:.6">Следующий через ${leftTxt(cs.free.left)}</button>`;
   else if (id === "outsider") btn = demo ? `<button class="btn" data-a="csopen" data-id="outsider">Попробовать (демо)</button>` : cs.outsider.fails >= cs.outsider.need ? `<button class="btn" data-a="csopen" data-id="outsider">Открыть бесплатно</button>` : `<button class="btn sec" disabled style="opacity:.6">Неудач подряд: ${cs.outsider.fails} из ${cs.outsider.need}</button>`;
   else btn = demo ? `<button class="btn" data-a="csopen" data-id="${id}">Попробовать бесплатно (демо)</button>` : `<button class="btn" data-a="csbuy" data-id="${id}">Открыть за ${c.stars} ⭐</button>`;
-  const sub = id === "outsider" ? "Открывается после 5 неудачных кейсов подряд. Приз всегда есть." : id === "free" ? "Раз в сутки, бесплатно." : demo ? `Цена в реальном режиме: ${c.stars} ⭐` : `${c.stars} ⭐ · приз начисляется сразу`;
+  const sub = id === "outsider" ? "Открывается после 5 неудачных кейсов подряд. Приз всегда есть." : id === "free" ? "Раз в 5 дней, бесплатно." : demo ? `Цена в реальном режиме: ${c.stars} ⭐` : `${c.stars} ⭐ · приз начисляется сразу`;
   sheet(`<div class="cs-hd"><div class="cs-a" style="--c:${CS_PAL[id][2]}">${crateArt(id)}</div><div style="min-width:0"><b style="font-size:22px;display:block">${esc(c.name)}</b><span class="mu sm">${esc(sub)}</span></div></div>
   <div class="lb" style="margin:14px 2px 2px">Что внутри</div>${rows}${btn}<button class="btn sec" data-a="unsheet">Закрыть</button>`);
 }

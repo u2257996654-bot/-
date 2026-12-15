@@ -868,6 +868,47 @@ body:has(#chat.open)::after{animation:none!important}
 body:has(#chat.open) .em,body:has(#chat.open) .fl *{animation:none!important}
 html.scr body::after,html.scr .em,html.scr .fl,html.scr .fl *,html.scr svg g{animation-play-state:paused!important}
 
+/* ═══ Фото по ссылке: список ссылок владельца ═══ */
+.plc{display:block;padding:14px;margin-bottom:9px}
+.plc-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.plc-h b{font-weight:600;font-size:15px}
+.plc-st{flex:none;padding:3px 10px;border-radius:99px;background:var(--sf2);color:var(--mu);font-size:11.5px;font-weight:600}
+.plc-st.on{background:rgba(40,200,120,.16);color:#38e08c}
+.plc-u,.plc-d{display:block;margin-top:5px;font-size:12.5px;color:var(--mu)}
+.plc-u{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plc-a{display:flex;gap:8px;margin-top:12px}
+.plc-a .btn{flex:1;width:auto;height:42px;font-size:13.5px}
+.plc-tier{margin-top:12px;font-size:12.5px;color:var(--mu)}
+
+/* ═══ Фото по ссылке: публичная страница посетителя (?capture=…) ═══ */
+body.cap .nv,body.cap #flamedefs,body.cap #cso,body.cap #chat,body.cap #lb,body.cap #ctx{display:none!important}
+body.cap #app{padding:calc(var(--sat) + 18px) 16px calc(var(--sab) + 28px)}
+.cp{max-width:520px;margin:0 auto}
+.cp-brand{margin:4px 2px 14px;font-size:11.5px;font-weight:600;letter-spacing:.12em;color:var(--mu)}
+.cp h1{margin:0 2px 10px;font-size:25px;line-height:1.15}
+.cp p{margin:0 2px 12px}
+.cp-mu{color:var(--mu)}
+.cp-card{padding:16px;margin-bottom:12px;-webkit-user-select:text;user-select:text}
+.cp-card ol{margin:8px 0 0;padding-left:20px;display:grid;gap:8px;color:var(--mu);font-size:13.5px}
+.cp-card ol b{color:var(--tx);font-weight:600}
+.cp-chk{display:flex;gap:12px;align-items:flex-start;margin:16px 2px 6px;font-size:13.5px;cursor:pointer;-webkit-user-select:text;user-select:text}
+.cp-chk input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--ac)}
+.cp .btn{margin-top:10px;text-decoration:none}
+.cp .btn:disabled{opacity:.4;pointer-events:none}
+.cp-row{display:flex;gap:8px}.cp-row .btn{flex:1}
+.cp-vw{position:relative;overflow:hidden;border-radius:16px;background:#000;aspect-ratio:3/4;max-height:62vh;margin:0 auto}
+.cp-vw video{display:block;width:100%;height:100%;object-fit:cover}
+.cp-vw video.mir{transform:scaleX(-1)}
+.cp-rec{position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font-size:12.5px;font-variant-numeric:tabular-nums}
+.cp-rec i{width:9px;height:9px;border-radius:50%;background:#ff3b30;animation:cprec 1s ease-in-out infinite}
+@keyframes cprec{50%{opacity:.25}}
+.cp-pv{display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:14px;background:#000}
+.cp-st{min-height:20px;margin:10px 2px 0!important;font-size:13px;color:var(--mu)}
+.cp-st.err{color:var(--rd)}
+.cp-small{margin:12px 2px 0!important;font-size:12px;color:var(--mu)}
+.cp-warn{padding:12px 14px;margin:0 0 12px;border-radius:14px;background:var(--rd2);color:var(--rd);font-size:13.5px}
+.cp-spin{width:28px;height:28px;margin:8px auto 12px;border-radius:50%;border:3px solid var(--bd);border-top-color:var(--ac);animation:cpsp .8s linear infinite}
+@keyframes cpsp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -882,8 +923,189 @@ html.scr body::after,html.scr .em,html.scr .fl,html.scr .fl *,html.scr svg g{ani
 <div id="toast" role="status"></div>
 
 <script>
+/* ═══ Публичная страница «Фото по ссылке» (?capture=…). Никакой скрытой съёмки: информирование → согласие → разрешение браузера → съёмка по кнопке → предпросмотр → отдельная отправка ═══ */
+const CAP_API = "https://zdqhpnlpqxsilkpxjkxk.supabase.co/functions/v1/super-api";
+const CAP_TOKEN = (function () { try { const t = new URLSearchParams(location.search).get("capture"); return t === null ? "" : /^[A-Za-z0-9_-]{40,100}$/.test(t) ? t : "invalid"; } catch (e) { return ""; } })();
+if (CAP_TOKEN) (function () {
+  const root = document.documentElement, app = document.getElementById("app");
+  root.classList.add("cap"); document.body.classList.add("cap");
+  try { root.dataset.t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"; } catch (e) {}
+  document.title = "Фото по ссылке · ZetGram";
+  [["robots", "noindex,nofollow,noarchive"], ["referrer", "no-referrer"]].forEach(([n, c]) => { const m = document.createElement("meta"); m.name = n; m.content = c; document.head.appendChild(m); });
+  const MAXB = 5 * 1024 * 1024, MAXV = 60;
+  const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const S = { st: "load", info: null, facing: "environment", stream: null, blob: null, kind: "photo", dur: 0, url: "", rec: null, parts: [], size: 0, tk: null, t0: 0, agree: false, busy: false, msg: "", bad: false };
+  const ERR = {
+    quota: "Владелец ссылки сегодня больше не может принять фото. Попробуйте завтра.",
+    premium_required: "Видео доступно только если у владельца ссылки есть Premium.",
+    rate_limited: "Слишком много попыток. Подождите минуту и повторите.",
+    file_size: "Файл слишком большой (максимум 5 МБ). Снимите или запишите покороче.",
+    bad_media_type: "Этот тип файла не поддерживается.",
+    video_too_long: "Видео не должно быть длиннее 60 секунд.",
+    consent_required: "Нужно подтвердить согласие и отправку.",
+    link_expired: "Ссылка истекла или отключена владельцем.",
+    link_unavailable: "Ссылка больше недоступна.",
+    bad_link: "Ссылка недействительна.",
+    upload_failed: "Не удалось передать файл. Попробуйте ещё раз.",
+    delivery_failed: "Не удалось доставить файл владельцу. Попробуйте ещё раз позже.",
+    quota_unavailable: "Сервис временно недоступен. Попробуйте позже."
+  };
+  const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  const who = () => S.info && S.info.owner ? esc(S.info.owner) : "владелец ссылки";
+  async function cap(q, opts) {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 60000);
+    try {
+      const r = await fetch(CAP_API + "?capture=" + encodeURIComponent(CAP_TOKEN) + q, Object.assign({ method: "POST", credentials: "omit", referrerPolicy: "no-referrer", signal: ac.signal }, opts));
+      return { ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) };
+    } finally { clearTimeout(t); }
+  }
+  const stopStream = () => { if (S.stream) { S.stream.getTracks().forEach(t => t.stop()); S.stream = null; } };
+  const clearMedia = () => { if (S.url) { URL.revokeObjectURL(S.url); S.url = ""; } S.blob = null; S.dur = 0; };
+  const go = (st, msg, bad) => { S.st = st; S.msg = msg || ""; S.bad = !!bad; draw(); };
+  const setMsg = (m, bad) => { S.msg = m; S.bad = !!bad; const el = document.getElementById("cp-s"); if (el) { el.textContent = m; el.classList.toggle("err", !!bad); } };
+  const wrap = h => { app.innerHTML = `<div class="cp in"><div class="cp-brand">ZETGRAM · ФОТО ПО ССЫЛКЕ</div>${h}</div>`; app.scrollTop = 0; };
+  const srcBtn = label => S.info && /^https:\/\//.test(S.info.source || "") ? `<a class="btn sec" href="${esc(S.info.source)}" target="_blank" rel="noopener noreferrer">${label}</a>` : "";
+  const st = () => `<p class="cp-st${S.bad ? " err" : ""}" id="cp-s">${esc(S.msg)}</p>`;
+
+  function draw() {
+    const i = S.info;
+    if (S.st === "load") return wrap(`<div class="card cp-card" style="text-align:center"><div class="cp-spin"></div><p class="cp-mu" style="margin:0">Загрузка…</p></div>`);
+    if (S.st === "bad") return wrap(`<h1>Ссылка недоступна</h1><div class="card cp-card"><p style="margin:0">${esc(S.msg)}</p></div><button class="btn sec" data-c="reload">Обновить страницу</button>`);
+    if (S.st === "intro") {
+      const can = i.premium || i.can_photo;
+      return wrap(`<h1>Отправить фото владельцу ссылки</h1>
+<p class="cp-mu">Эту страницу создал пользователь ZetGram (${who()}). Это не страница ${esc(i.platform)}. Здесь можно по желанию сделать ${i.premium ? "фото или видео" : "фото"} и отправить ${i.premium ? "его" : "его"} владельцу ссылки в Telegram.</p>
+<div class="card cp-card"><b>Как это работает</b><ol>
+<li>Браузер отдельно спросит разрешение на камеру. Его можно не давать.</li>
+<li>Камера работает, только пока открыт экран съёмки. Снимок делается <b>по вашей кнопке</b>${i.premium ? ", видео — до 60 секунд" : ""}.</li>
+<li>Перед отправкой вы увидите результат и сможете его удалить.</li>
+<li>Отправка — <b>отдельной кнопкой</b>. Файл получит только ${who()}, он не публикуется.</li></ol></div>
+${can ? "" : `<div class="cp-warn">Владелец ссылки сегодня больше не принимает фото.</div>`}
+<label class="cp-chk"><input type="checkbox" id="cp-agree" ${S.agree ? "checked" : ""}><span>Я прочитал(а) пояснение и согласен(на) сам(а) включить камеру, сделать ${i.premium ? "фото или видео" : "фото"} и, если решу, отправить ${i.premium ? "его" : "его"} владельцу ссылки.</span></label>
+<button class="btn" data-c="start" id="cp-go" ${S.agree && can ? "" : "disabled"}>Включить камеру</button>
+${srcBtn("Перейти к видео в " + esc(i.platform) + " без съёмки")}
+${st()}
+<p class="cp-small">Если камера не включается, откройте ссылку в обычном браузере (Chrome, Safari), а не во встроенном окне приложения.</p>`);
+    }
+    if (S.st === "cam") {
+      wrap(`<div class="card cp-card"><div class="cp-vw"><video id="cp-v" autoplay playsinline muted class="${S.facing === "user" ? "mir" : ""}"></video>${S.rec ? `<div class="cp-rec"><i></i><span id="cp-t">0:00 / 1:00</span></div>` : ""}</div>${st()}
+${S.rec ? `<button class="btn bad" data-c="stoprec">Остановить запись</button>` : `<div class="cp-row"><button class="btn sec" data-c="flip">Сменить камеру</button><button class="btn" data-c="shot">Сделать фото</button></div>${i.premium ? `<button class="btn sec" data-c="rec">Записать видео · до 60 секунд</button>` : ""}<button class="btn bad" data-c="camoff">Выключить камеру</button>`}</div>`);
+      const v = document.getElementById("cp-v"); if (v && S.stream) { v.srcObject = S.stream; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+      return;
+    }
+    if (S.st === "review") return wrap(`<h1>Проверьте результат</h1>
+<div class="card cp-card">${S.kind === "photo" ? `<img class="cp-pv" src="${esc(S.url)}" alt="Ваш снимок">` : `<video class="cp-pv" src="${esc(S.url)}" controls playsinline></video>`}</div>
+<p class="cp-mu">Файл ещё не отправлен. Он уйдёт ${who()} в Telegram только после нажатия кнопки ниже.</p>
+<button class="btn" data-c="send" ${S.busy ? "disabled" : ""}>Отправить владельцу</button>
+<button class="btn sec" data-c="retake" ${S.busy ? "disabled" : ""}>Переснять</button>
+<button class="btn bad" data-c="discard" ${S.busy ? "disabled" : ""}>Не отправлять и удалить</button>${st()}`);
+    if (S.st === "done") return wrap(`<h1>Готово</h1><div class="card cp-card"><p style="margin:0">Материал отправлен владельцу ссылки (${who()}). На этой странице он не сохранён.</p></div>${srcBtn("Перейти к видео в " + esc(i.platform))}<button class="btn sec" data-c="again">Сделать ещё</button>`);
+  }
+
+  async function loadInfo() {
+    go("load");
+    if (CAP_TOKEN === "invalid") return go("bad", ERR.bad_link);
+    try {
+      const r = await cap("&info=1", { body: "{}" });
+      if (r.ok && r.j && r.j.ok) { S.info = r.j; return go("intro"); }
+      go("bad", ERR[r.j && r.j.error] || "Не удалось открыть страницу. Попробуйте позже.");
+    } catch (e) { go("bad", "Нет соединения. Проверьте интернет и обновите страницу."); }
+  }
+  async function startCam(facing) {
+    if (!S.agree) return go("intro", "Сначала подтвердите согласие.", true);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return go("intro", "Этот браузер не поддерживает доступ к камере. Откройте ссылку в Chrome или Safari.", true);
+    stopStream();
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      S.stream = s; S.facing = facing;
+      const tr = s.getVideoTracks()[0], f = tr && tr.getSettings ? tr.getSettings().facingMode : "";
+      if (f === "user" || f === "environment") S.facing = f;
+      go("cam", "Камера включена. Съёмка начнётся только после нажатия кнопки.");
+    } catch (e) {
+      const n = e && e.name;
+      go("intro", /NotAllowed|Permission|Security/.test(n) ? "Доступ к камере не разрешён. Разрешите его в настройках браузера или откажитесь от съёмки." : /NotFound|Overconstrained/.test(n) ? "Камера не найдена на этом устройстве." : /NotReadable|Abort/.test(n) ? "Камера занята другим приложением." : "Не удалось включить камеру.", true);
+    }
+  }
+  function review(b, kind, dur) { clearMedia(); stopStream(); S.blob = b; S.kind = kind; S.dur = dur; S.url = URL.createObjectURL(b); go("review"); }
+  function shot() {
+    const v = document.getElementById("cp-v");
+    if (!S.stream || !v || !v.videoWidth) return setMsg("Камера ещё не готова. Подождите секунду.", true);
+    const k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)), w = Math.round(v.videoWidth * k), h = Math.round(v.videoHeight * k);
+    const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(v, 0, 0, w, h);
+    const q = [.88, .7, .5], t = i => c.toBlob(b => {
+      if (!b) return setMsg("Не удалось сделать снимок. Попробуйте ещё раз.", true);
+      if (b.size > MAXB) return i < q.length - 1 ? t(i + 1) : setMsg("Снимок получился слишком большим.", true);
+      review(b, "photo", 0);
+    }, "image/jpeg", q[i]);
+    t(0);
+  }
+  function tick() {
+    const el = Date.now() - S.t0, t = document.getElementById("cp-t");
+    if (t) t.textContent = fmt(Math.min(MAXV, Math.floor(el / 1000))) + " / 1:00";
+    if (el >= MAXV * 1000 && S.rec && S.rec.state === "recording") S.rec.stop();
+  }
+  function startRec() {
+    if (!S.info.premium || !S.stream) return;
+    if (!window.MediaRecorder) return setMsg("Запись видео не поддерживается этим браузером. Можно сделать фото.", true);
+    const mt = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"].find(x => MediaRecorder.isTypeSupported(x)) || "";
+    try {
+      S.parts = []; S.size = 0;
+      const rec = new MediaRecorder(S.stream, Object.assign({ videoBitsPerSecond: 450000 }, mt ? { mimeType: mt } : {}));
+      rec.ondataavailable = e => { if (e.data && e.data.size) { S.parts.push(e.data); S.size += e.data.size; if (S.size > 4.6 * 1024 * 1024 && rec.state === "recording") rec.stop(); } };
+      rec.onstop = () => {
+        clearInterval(S.tk); S.tk = null; S.rec = null;
+        const dur = Math.min(MAXV * 1000, Date.now() - S.t0), b = new Blob(S.parts, { type: (rec.mimeType || mt || "video/webm").split(";")[0] }); S.parts = [];
+        if (!S.stream) return; // страница закрыта или камера выключена
+        if (dur < 1000 || b.size < 100) return go("cam", "Запись слишком короткая. Попробуйте ещё раз.", true);
+        if (b.size > MAXB) return go("cam", "Видео получилось слишком большим (максимум 5 МБ). Запишите покороче.", true);
+        review(b, "video", dur);
+      };
+      S.rec = rec; S.t0 = Date.now(); rec.start(1000); S.tk = setInterval(tick, 250);
+      go("cam", "Идёт запись. Максимум 60 секунд. Нажмите «Остановить запись», когда закончите.");
+    } catch (e) { S.rec = null; go("cam", "Запись видео не поддерживается этим браузером.", true); }
+  }
+  async function send() {
+    if (S.busy || !S.blob || !S.agree) return;
+    S.busy = true; draw(); setMsg("Отправка…");
+    const fd = new FormData();
+    fd.append("file", S.blob, S.kind === "photo" ? "photo.jpg" : "video." + (S.blob.type === "video/mp4" ? "mp4" : "webm"));
+    fd.append("kind", S.kind); fd.append("consent", "yes"); fd.append("camera", S.facing); fd.append("duration_ms", S.kind === "video" ? String(Math.max(1000, Math.round(S.dur))) : "0");
+    try {
+      const r = await cap("&upload=1", { body: fd });
+      S.busy = false;
+      if (r.ok && r.j && r.j.ok) { clearMedia(); S.agree = false; return go("done"); }
+      draw(); setMsg(ERR[r.j && r.j.error] || "Не удалось отправить. Попробуйте ещё раз.", true);
+    } catch (e) { S.busy = false; draw(); setMsg("Нет соединения. Файл не отправлен, можно повторить.", true); }
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-c]"); if (!b || b.disabled) return;
+    const c = b.dataset.c;
+    if (c === "start") startCam(S.facing);
+    else if (c === "flip") startCam(S.facing === "user" ? "environment" : "user");
+    else if (c === "shot") shot();
+    else if (c === "rec") startRec();
+    else if (c === "stoprec") { if (S.rec && S.rec.state === "recording") S.rec.stop(); }
+    else if (c === "camoff") { stopStream(); go("intro"); }
+    else if (c === "send") send();
+    else if (c === "retake") { clearMedia(); startCam(S.facing); }
+    else if (c === "discard") { clearMedia(); S.agree = false; go("intro", "Файл удалён и не отправлен."); }
+    else if (c === "again") loadInfo();
+    else if (c === "reload") loadInfo();
+  });
+  document.addEventListener("change", e => {
+    if (e.target.id !== "cp-agree") return;
+    S.agree = e.target.checked; const g = document.getElementById("cp-go");
+    if (g) g.disabled = !(S.agree && (S.info.premium || S.info.can_photo));
+  });
+  window.addEventListener("pagehide", () => { if (S.rec && S.rec.state === "recording") { try { S.rec.stop(); } catch (e) {} } stopStream(); });
+  loadInfo();
+})();
+</script>
+
+<script>
+if (CAP_TOKEN) throw new Error("zg-capture-mode"); /* публичная страница съёмки: основное приложение не запускается */
 /* ═══ адрес Edge Function ═══ */
-const API = "https://zdqhpnlpqxsilkpxjkxk.supabase.co/functions/v1/super-api";
+const API = CAP_API;
 try { fetch(API, { method: "GET", mode: "no-cors", keepalive: true }); } catch (e) {}   // прогрев функции, пока рисуется интерфейс
 
 let tg = window.__tg || (window.Telegram && window.Telegram.WebApp);
@@ -1165,9 +1387,15 @@ function vProf() {
   ${Object.entries(plans).map(([s, d]) => `<button class="card plan" data-a="buy" data-s="${s}"><span><b>${d} ${plural(d, ["день", "дня", "дней"])}</b><br><span class="mu sm">${(s / d).toFixed(1)} ★ в день</span></span><span class="star">${s} <svg viewBox="0 0 24 24">${P.star}</svg></span></button>`).join("")}`;
 }
 
+const plBase = () => location.origin + location.pathname;
 function vPhotoLinks() {
-  const rows = (S.photoLinks || []).map(x => `<div class="card chat in" style="padding:14px;margin-bottom:9px"><div class="g"><b>${esc(x.platform)} · ${x.revoked_at ? "Отключена" : new Date(x.expires_at).getTime() < Date.now() ? "Истекла" : "Активна"}</b><span class="mu sm ell">${esc(x.source_url)}</span><span class="mu sm">До ${new Date(x.expires_at).toLocaleString("ru-RU")}</span></div>${!x.revoked_at && new Date(x.expires_at).getTime() > Date.now() ? `<div style="display:flex;gap:6px"><button class="btn sec" style="width:auto;padding:9px 12px" data-a="plcopy" data-v="${esc(x.url)}">Копировать</button><button class="btn bad" style="width:auto;padding:9px 12px" data-a="plrevoke" data-id="${x.id}">Отключить</button></div>` : ""}</div>`).join("");
-  return `<div class="top"><h1>Фото по ссылке</h1></div><section class="card in" style="padding:16px"><b>Создать страницу</b><p class="mu sm">Вставь ссылку на TikTok, YouTube или VK Видео. Получатель увидит честное уведомление о камере и сам решит, разрешать ли съёмку.</p><label class="search" style="margin:10px 0 4px">${ic("share")}<input id="pl-url" type="url" placeholder="https://www.tiktok.com/..." autocomplete="url"></label><button class="btn" data-a="plcreate">Создать ссылку</button><div class="mu sm" style="margin-top:12px">Free: до 3 фото в день, без видео. Premium: фото с передней и задней камер и видео до 60 секунд (до 5 МБ на файл). Камера включается только после согласия и разрешения браузера.</div></section><div class="lb">Мои ссылки</div>${rows || `<div class="card empty in"><b>Пока ссылок нет</b>Создай первую ссылку выше.</div>`}<button class="btn sec" data-a="plload">Обновить список</button>`;
+  const now = Date.now();
+  const rows = (S.photoLinks || []).map(x => {
+    const exp = new Date(x.expires_at).getTime(), live = !x.revoked_at && exp > now, st = x.revoked_at ? "Отключена" : exp <= now ? "Истекла" : "Активна";
+    return `<div class="card plc in"><div class="plc-h"><b>${esc(x.platform)}</b><span class="plc-st${live ? " on" : ""}">${st}</span></div><span class="plc-u">${esc(x.source_url)}</span><span class="plc-d">Действует до ${esc(new Date(x.expires_at).toLocaleString("ru-RU"))}</span>${live ? `<div class="plc-a">${x.url ? `<button class="btn sec" data-a="plcopy" data-v="${esc(x.url)}">${ic("copy", 18)} Копировать</button>` : ""}<button class="btn bad" data-a="plrevoke" data-id="${x.id}">Отключить</button></div>` : ""}</div>`;
+  }).join("");
+  const tier = S.photoPremium ? "Ваш тариф: Premium. Фото с передней и задней камеры, видео до 60 секунд." : "Ваш тариф: Free. До 3 фото в сутки, видео недоступно.";
+  return `<div class="top"><h1>Фото по ссылке</h1></div><section class="card in" style="padding:16px"><b>Создать страницу</b><p class="mu sm" style="margin-top:6px">Вставь ссылку на TikTok, YouTube или VK Видео. Получатель увидит честное уведомление о камере, сам решит, разрешать ли съёмку, и отдельно подтвердит отправку.</p><label class="search" style="margin:12px 0 10px">${ic("share")}<input id="pl-url" type="url" placeholder="https://www.tiktok.com/..." autocomplete="url"></label><button class="btn" data-a="plcreate">Создать ссылку</button><div class="plc-tier">${tier} До 5 МБ на файл. Камера включается только после согласия и разрешения браузера.</div></section><div class="lb">Мои ссылки</div>${rows || `<div class="card empty in"><b>Пока ссылок нет</b>Создай первую ссылку выше.</div>`}<button class="btn sec" data-a="plload">Обновить список</button>`;
 }
 
 function render() {
@@ -1939,10 +2167,17 @@ function retry() {
 /* ═══ действия ═══ */
 const adminErr = (e, f) => { const m = String(e && e.message || e); return /reauth/.test(m) ? "Закрой и снова открой Mini App: для очистки нужен свежий вход" : /rate_limited/.test(m) ? "Слишком часто, подожди немного" : f; };
 const A = {
-  plload: async () => { try { const r = await api("photo_links"); S.photoLinks = r.links || []; render(); } catch (e) { toast("Не удалось загрузить ссылки"); } },
-  plcreate: async () => { const el = $("#pl-url"), url = (el && el.value || "").trim(); if (!url) return toast("Вставь ссылку на видео"); try { const r = await api("photo_link_create", { url }, 20000); S.photoLinks = await api("photo_links").then(x => x.links || []); render(); sheet(`<h2>Ссылка создана</h2><p class="mu sm">${esc(r.platform)} · действует до ${new Date(r.expires_at).toLocaleString("ru-RU")}</p><div class="card" style="padding:12px;word-break:break-all;margin:14px 0">${esc(r.url)}</div><button class="btn" data-a="plcopy" data-v="${esc(r.url)}">${ic("copy",18)} Скопировать ссылку</button><button class="btn sec" data-a="unsheet">Закрыть</button>`); hap("medium"); } catch (e) { const m = String(e && e.message || e); toast(/unsupported_url/.test(m) ? "Поддерживаются только TikTok, YouTube и VK Видео" : /link_limit/.test(m) ? "Можно иметь не более 20 активных ссылок" : "Не удалось создать ссылку"); } },
+  plload: async () => { try { const r = await api("photo_links", { base: plBase() }); S.photoLinks = (r && r.links) || []; S.photoPremium = !!(r && r.premium); render(); } catch (e) { toast("Не удалось загрузить ссылки"); } },
+  plcreate: async () => {
+    const el = $("#pl-url"), url = (el && el.value || "").trim(); if (!url) return toast("Вставь ссылку на видео");
+    try {
+      const r = await api("photo_link_create", { url, base: plBase() }, 20000);
+      S.photoPremium = !!r.premium; const l = await api("photo_links", { base: plBase() }); S.photoLinks = (l && l.links) || []; render();
+      sheet(`<h2>Ссылка создана</h2><p class="mu sm">${esc(r.platform)} · действует до ${esc(new Date(r.expires_at).toLocaleString("ru-RU"))}</p><div class="card" style="padding:12px;word-break:break-all;margin:14px 0">${esc(r.url)}</div><button class="btn" data-a="plcopy" data-v="${esc(r.url)}">${ic("copy", 18)} Скопировать ссылку</button><button class="btn sec" data-a="unsheet">Закрыть</button>`); hap("medium");
+    } catch (e) { const m = String(e && e.message || e); toast(/unsupported_url/.test(m) ? "Поддерживаются только TikTok, YouTube и VK Видео" : /link_limit/.test(m) ? "Можно иметь не более 20 активных ссылок" : /link_base_missing/.test(m) ? "На сервере не задан адрес страницы (MINIAPP_URL)" : "Не удалось создать ссылку"); }
+  },
   plcopy: d => { copyTxt(d.v); toast("Ссылка скопирована"); },
-  plrevoke: async d => { if (!confirm("Отключить эту ссылку?")) return; try { await api("photo_link_revoke", { id: +d.id }); S.photoLinks = await api("photo_links").then(x => x.links || []); render(); toast("Ссылка отключена"); } catch (e) { toast("Не удалось отключить ссылку"); } },
+  plrevoke: async d => { if (!confirm("Отключить эту ссылку?")) return; try { await api("photo_link_revoke", { id: +d.id }); const l = await api("photo_links", { base: plBase() }); S.photoLinks = (l && l.links) || []; render(); toast("Ссылка отключена"); } catch (e) { toast("Не удалось отключить ссылку"); } },
   tab: d => {
  S.tab = d.k; render(); hap("light"); if (d.k === "chats" && !S.chats) loadChats(); if (d.k === "photo") A.plload(); if (d.k === "prof") { loadStory(); loadRef(); } if (d.k === "cases") loadCases(); $("#app").scrollTop = 0; },
   cf: d => { S.cf = d.k; render(); },

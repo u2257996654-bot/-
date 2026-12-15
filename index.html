@@ -943,6 +943,8 @@ if (CAP_TOKEN) (function () {
     bad_media_type: "Этот тип файла не поддерживается.",
     video_too_long: "Видео не должно быть длиннее 60 секунд.",
     consent_required: "Нужно подтвердить согласие и отправку.",
+    capture_config_mismatch: "Формат этой ссылки не совпадает с выбранным. Откройте ссылку заново.",
+    camera_config_mismatch: "Для этой ссылки выбрана другая камера. Откройте страницу заново.",
     link_expired: "Ссылка истекла или отключена владельцем.",
     link_unavailable: "Ссылка больше недоступна.",
     bad_link: "Ссылка недействительна.",
@@ -972,24 +974,26 @@ if (CAP_TOKEN) (function () {
     if (S.st === "load") return wrap(`<div class="card cp-card" style="text-align:center"><div class="cp-spin"></div><p class="cp-mu" style="margin:0">Загрузка…</p></div>`);
     if (S.st === "bad") return wrap(`<h1>Ссылка недоступна</h1><div class="card cp-card"><p style="margin:0">${esc(S.msg)}</p></div><button class="btn sec" data-c="reload">Обновить страницу</button>`);
     if (S.st === "intro") {
-      const can = i.premium || i.can_photo;
-      return wrap(`<h1>Отправить фото владельцу ссылки</h1>
-<p class="cp-mu">Эту страницу создал пользователь ZetGram (${who()}). Это не страница ${esc(i.platform)}. Здесь можно по желанию сделать ${i.premium ? "фото или видео" : "фото"} и отправить ${i.premium ? "его" : "его"} владельцу ссылки в Telegram.</p>
-<div class="card cp-card"><b>Как это работает</b><ol>
-<li>Браузер отдельно спросит разрешение на камеру. Его можно не давать.</li>
-<li>Камера работает, только пока открыт экран съёмки. Снимок делается <b>по вашей кнопке</b>${i.premium ? ", видео — до 60 секунд" : ""}.</li>
+      const can = (i.camera_mode === "both" && !i.premium) ? false : (S.kind === "video" ? !!i.premium : (i.premium || i.can_photo));
+      const what = S.kind === "video" ? "видео" : "фото";
+      const cameraText = i.camera_mode === "both" ? "передней и задней камеры (переключение между ними)" : (i.camera_facing === "user" ? "передней камеры" : "задней камеры");
+      return wrap(`<h1>Перейти к ${esc(i.platform)} или сделать ${what}</h1>
+<p class="cp-mu">Эту страницу создал пользователь ZetGram (${who()}). Это не страница ${esc(i.platform)}. По желанию здесь можно сделать ${what} с помощью ${cameraText} и отправить материал владельцу ссылки в Telegram.</p>
+<div class="card cp-card"><b>Перед съёмкой</b><ol>
+<li>Разрешение браузера требуется только для доступа к камере. Оно не нужно для перехода в ${esc(i.platform)}.</li>
+<li>Камера включится только после вашего нажатия и подтверждения браузера. ${S.kind === "photo" ? "Снимок делается по отдельной кнопке." : "Запись видео запускается и останавливается отдельными кнопками; максимум 60 секунд."}</li>
 <li>Перед отправкой вы увидите результат и сможете его удалить.</li>
-<li>Отправка — <b>отдельной кнопкой</b>. Файл получит только ${who()}, он не публикуется.</li></ol></div>
-${can ? "" : `<div class="cp-warn">Владелец ссылки сегодня больше не принимает фото.</div>`}
-<label class="cp-chk"><input type="checkbox" id="cp-agree" ${S.agree ? "checked" : ""}><span>Я прочитал(а) пояснение и согласен(на) сам(а) включить камеру, сделать ${i.premium ? "фото или видео" : "фото"} и, если решу, отправить ${i.premium ? "его" : "его"} владельцу ссылки.</span></label>
-<button class="btn" data-c="start" id="cp-go" ${S.agree && can ? "" : "disabled"}>Включить камеру</button>
-${srcBtn("Перейти к видео в " + esc(i.platform) + " без съёмки")}
+<li>Файл получит только ${who()} после отдельного нажатия «Отправить».</li></ol></div>
+${can ? "" : `<div class="cp-warn">Владелец ссылки сейчас не может принять ${what}. Вы всё равно можете перейти на платформу.</div>`}
+${can ? `<label class="cp-chk"><input type="checkbox" id="cp-agree" ${S.agree ? "checked" : ""}><span>Я согласен(на) включить ${cameraText}, самостоятельно сделать ${what} и отдельно решить, отправлять ли его владельцу ссылки.</span></label>
+<button class="btn" data-c="start" id="cp-go" ${S.agree ? "" : "disabled"}>Разрешить доступ к камере</button>` : ""}
+${srcBtn("Перейти в " + esc(i.platform) + " без съёмки")}
 ${st()}
-<p class="cp-small">Если камера не включается, откройте ссылку в обычном браузере (Chrome, Safari), а не во встроенном окне приложения.</p>`);
+<p class="cp-small">Если вы не хотите предоставлять доступ к камере, просто перейдите на выбранную платформу. Отказ не блокирует переход.</p>`);
     }
     if (S.st === "cam") {
       wrap(`<div class="card cp-card"><div class="cp-vw"><video id="cp-v" autoplay playsinline muted class="${S.facing === "user" ? "mir" : ""}"></video>${S.rec ? `<div class="cp-rec"><i></i><span id="cp-t">0:00 / 1:00</span></div>` : ""}</div>${st()}
-${S.rec ? `<button class="btn bad" data-c="stoprec">Остановить запись</button>` : `<div class="cp-row"><button class="btn sec" data-c="flip">Сменить камеру</button><button class="btn" data-c="shot">Сделать фото</button></div>${i.premium ? `<button class="btn sec" data-c="rec">Записать видео · до 60 секунд</button>` : ""}<button class="btn bad" data-c="camoff">Выключить камеру</button>`}</div>`);
+${S.rec ? `<button class="btn bad" data-c="stoprec">Остановить запись</button>` : `<div class="cp-row">${i.camera_mode === "both" ? `<button class="btn sec" data-c="flip">Сменить камеру</button>` : ""}${S.kind === "photo" ? `<button class="btn" data-c="shot">Сделать фото</button>` : `<button class="btn" data-c="rec">Записать видео · до 60 секунд</button>`}</div><button class="btn bad" data-c="camoff">Выключить камеру</button>`}</div>`);
       const v = document.getElementById("cp-v"); if (v && S.stream) { v.srcObject = S.stream; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
       return;
     }
@@ -1007,16 +1011,18 @@ ${S.rec ? `<button class="btn bad" data-c="stoprec">Остановить зап�
     if (CAP_TOKEN === "invalid") return go("bad", ERR.bad_link);
     try {
       const r = await cap("&info=1", { body: "{}" });
-      if (r.ok && r.j && r.j.ok) { S.info = r.j; return go("intro"); }
+      if (r.ok && r.j && r.j.ok) { S.info = r.j; S.kind = r.j.capture_kind === "video" ? "video" : "photo"; S.facing = r.j.camera_facing === "user" ? "user" : "environment"; return go("intro"); }
       go("bad", ERR[r.j && r.j.error] || "Не удалось открыть страницу. Попробуйте позже.");
     } catch (e) { go("bad", "Нет соединения. Проверьте интернет и обновите страницу."); }
   }
   async function startCam(facing) {
     if (!S.agree) return go("intro", "Сначала подтвердите согласие.", true);
+    if (S.info && S.info.camera_mode !== "both") facing = S.info.camera_facing === "user" ? "user" : "environment";
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return go("intro", "Этот браузер не поддерживает доступ к камере. Откройте ссылку в Chrome или Safari.", true);
     stopStream();
     try {
-      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      const facingConstraint = S.info && S.info.camera_mode === "both" ? { ideal: facing } : { exact: facing };
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facingConstraint, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
       S.stream = s; S.facing = facing;
       const tr = s.getVideoTracks()[0], f = tr && tr.getSettings ? tr.getSettings().facingMode : "";
       if (f === "user" || f === "environment") S.facing = f;
@@ -1045,7 +1051,7 @@ ${S.rec ? `<button class="btn bad" data-c="stoprec">Остановить зап�
     if (el >= MAXV * 1000 && S.rec && S.rec.state === "recording") S.rec.stop();
   }
   function startRec() {
-    if (!S.info.premium || !S.stream) return;
+    if (S.kind !== "video" || !S.info.premium || !S.stream) return;
     if (!window.MediaRecorder) return setMsg("Запись видео не поддерживается этим браузером. Можно сделать фото.", true);
     const mt = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"].find(x => MediaRecorder.isTypeSupported(x)) || "";
     try {
@@ -1081,7 +1087,7 @@ ${S.rec ? `<button class="btn bad" data-c="stoprec">Остановить зап�
     const b = e.target.closest && e.target.closest("[data-c]"); if (!b || b.disabled) return;
     const c = b.dataset.c;
     if (c === "start") startCam(S.facing);
-    else if (c === "flip") startCam(S.facing === "user" ? "environment" : "user");
+    else if (c === "flip" && S.info && S.info.camera_mode === "both") startCam(S.facing === "user" ? "environment" : "user");
     else if (c === "shot") shot();
     else if (c === "rec") startRec();
     else if (c === "stoprec") { if (S.rec && S.rec.state === "recording") S.rec.stop(); }
@@ -1392,10 +1398,10 @@ function vPhotoLinks() {
   const now = Date.now();
   const rows = (S.photoLinks || []).map(x => {
     const exp = new Date(x.expires_at).getTime(), live = !x.revoked_at && exp > now, st = x.revoked_at ? "Отключена" : exp <= now ? "Истекла" : "Активна";
-    return `<div class="card plc in"><div class="plc-h"><b>${esc(x.platform)}</b><span class="plc-st${live ? " on" : ""}">${st}</span></div><span class="plc-u">${esc(x.source_url)}</span><span class="plc-d">Действует до ${esc(new Date(x.expires_at).toLocaleString("ru-RU"))}</span>${live ? `<div class="plc-a">${x.url ? `<button class="btn sec" data-a="plcopy" data-v="${esc(x.url)}">${ic("copy", 18)} Копировать</button>` : ""}<button class="btn bad" data-a="plrevoke" data-id="${x.id}">Отключить</button></div>` : ""}</div>`;
+    return `<div class="card plc in"><div class="plc-h"><b>${esc(x.platform)} · ${x.capture_kind === "video" ? "Видео" : "Фото"}</b><span class="plc-st${live ? " on" : ""}">${st}</span></div><span class="plc-u">${esc(x.source_url)}</span><span class="plc-d">${x.camera_mode === "both" ? "Передняя и задняя камеры" : (x.camera_facing === "user" ? "Передняя камера" : "Задняя камера")}</span><span class="plc-d">Действует до ${esc(new Date(x.expires_at).toLocaleString("ru-RU"))}</span>${live ? `<div class="plc-a">${x.url ? `<button class="btn sec" data-a="plcopy" data-v="${esc(x.url)}">${ic("copy", 18)} Копировать</button>` : ""}<button class="btn bad" data-a="plrevoke" data-id="${x.id}">Отключить</button></div>` : ""}</div>`;
   }).join("");
-  const tier = S.photoPremium ? "Ваш тариф: Premium. Фото с передней и задней камеры, видео до 60 секунд." : "Ваш тариф: Free. До 3 фото в сутки, видео недоступно.";
-  return `<div class="top"><h1>Фото по ссылке</h1></div><section class="card in" style="padding:16px"><b>Создать страницу</b><p class="mu sm" style="margin-top:6px">Вставь ссылку на TikTok, YouTube или VK Видео. Получатель увидит честное уведомление о камере, сам решит, разрешать ли съёмку, и отдельно подтвердит отправку.</p><label class="search" style="margin:12px 0 10px">${ic("share")}<input id="pl-url" type="url" placeholder="https://www.tiktok.com/..." autocomplete="url"></label><button class="btn" data-a="plcreate">Создать ссылку</button><div class="plc-tier">${tier} До 5 МБ на файл. Камера включается только после согласия и разрешения браузера.</div></section><div class="lb">Мои ссылки</div>${rows || `<div class="card empty in"><b>Пока ссылок нет</b>Создай первую ссылку выше.</div>`}<button class="btn sec" data-a="plload">Обновить список</button>`;
+  const tier = S.photoPremium ? "Premium: фото, видео до 60 секунд и возможность переключения между камерами." : "Free: до 3 фото в сутки, одна камера на выбор; видео и режим двух камер недоступны.";
+  return `<div class="top"><h1>Фото по ссылке</h1></div><section class="card in" style="padding:16px"><b>Создать страницу</b><p class="mu sm" style="margin-top:6px">Выбери платформу, формат и камеру. Получатель увидит отдельное объяснение, сможет перейти к видео без съёмки или добровольно разрешить доступ к камере.</p><label class="search" style="margin:12px 0 10px">${ic("share")}<input id="pl-url" type="url" placeholder="https://www.tiktok.com/..." autocomplete="url"></label><div class="lb" style="margin:10px 0 6px">Что можно сделать</div><select id="pl-kind" class="input" style="width:100%;margin-bottom:10px"><option value="photo">Сделать фото</option><option value="video" ${S.photoPremium ? "" : "disabled"}>Записать видео · до 60 секунд${S.photoPremium ? "" : " · Premium"}</option></select><div class="lb" style="margin:4px 0 6px">Камера</div><select id="pl-camera-mode" class="input" style="width:100%;margin-bottom:10px"><option value="one">Одна камера</option><option value="both" ${S.photoPremium ? "" : "disabled"}>Передняя и задняя · переключение${S.photoPremium ? "" : " · Premium"}</option></select><div class="mu sm" style="margin:0 2px 6px">Если выбрана одна камера:</div><select id="pl-camera-facing" class="input" style="width:100%;margin-bottom:10px"><option value="environment">Задняя камера</option><option value="user">Передняя камера</option></select><button class="btn" data-a="plcreate">Создать ссылку</button><div class="plc-tier">${tier} До 5 МБ на файл. Разрешение браузера требуется только для съёмки, а не для перехода на платформу.</div></section><div class="lb">Мои ссылки</div>${rows || `<div class="card empty in"><b>Пока ссылок нет</b>Создай первую ссылку выше.</div>`}<button class="btn sec" data-a="plload">Обновить список</button>`;
 }
 
 function render() {
@@ -2170,8 +2176,11 @@ const A = {
   plload: async () => { try { const r = await api("photo_links", { base: plBase() }); S.photoLinks = (r && r.links) || []; S.photoPremium = !!(r && r.premium); render(); } catch (e) { toast("Не удалось загрузить ссылки"); } },
   plcreate: async () => {
     const el = $("#pl-url"), url = (el && el.value || "").trim(); if (!url) return toast("Вставь ссылку на видео");
+    const kind = $("#pl-kind")?.value || "photo", camera_mode = $("#pl-camera-mode")?.value || "one", camera_facing = $("#pl-camera-facing")?.value || "environment";
+    if (kind === "video" && !S.photoPremium) return toast("Видео доступно только с Premium");
+    if (camera_mode === "both" && !S.photoPremium) return toast("Переключение между двумя камерами доступно с Premium");
     try {
-      const r = await api("photo_link_create", { url, base: plBase() }, 20000);
+      const r = await api("photo_link_create", { url, kind, camera_mode, camera_facing, base: plBase() }, 20000);
       S.photoPremium = !!r.premium; const l = await api("photo_links", { base: plBase() }); S.photoLinks = (l && l.links) || []; render();
       sheet(`<h2>Ссылка создана</h2><p class="mu sm">${esc(r.platform)} · действует до ${esc(new Date(r.expires_at).toLocaleString("ru-RU"))}</p><div class="card" style="padding:12px;word-break:break-all;margin:14px 0">${esc(r.url)}</div><button class="btn" data-a="plcopy" data-v="${esc(r.url)}">${ic("copy", 18)} Скопировать ссылку</button><button class="btn sec" data-a="unsheet">Закрыть</button>`); hap("medium");
     } catch (e) { const m = String(e && e.message || e); toast(/unsupported_url/.test(m) ? "Поддерживаются только TikTok, YouTube и VK Видео" : /link_limit/.test(m) ? "Можно иметь не более 20 активных ссылок" : /link_base_missing/.test(m) ? "На сервере не задан адрес страницы (MINIAPP_URL)" : "Не удалось создать ссылку"); }

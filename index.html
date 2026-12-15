@@ -361,8 +361,8 @@ mark{background:rgba(255,204,0,.5);color:inherit;border-radius:3px;padding:0 1px
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 
 /* ═══ v7: огонёк-серия, команды, кейсы ═══ */
-.nv{grid-template-columns:repeat(5,1fr)!important}
-.nv button{font-size:10px}
+.nv{grid-template-columns:repeat(6,1fr)!important}
+.nv button{font-size:9.5px;padding-left:1px;padding-right:1px}
 
 /* огонёк: пламя дышит, весь огонёк летает по лёгкой траектории, искры уносятся вверх */
 .fl{position:relative;display:inline-block;flex:none;width:var(--fs);height:calc(var(--fs)*1.25);filter:drop-shadow(0 0 3px rgba(255,140,20,.75))}
@@ -945,6 +945,7 @@ const hap = k => { try { tg.HapticFeedback.impactOccurred(k || "light"); } catch
 
 /* ═══ иконки (24×24, штрих 1.75) ═══ */
 const P = {
+  camera: '<path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
   home: '<path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
   chats: '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l.9-4.2A8 8 0 1 1 20 12z"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
@@ -1064,13 +1065,13 @@ function demo(a, p) {
 }
 
 /* ═══ состояние ═══ */
-const S = { tab: "home", me: null, chats: null, q: "", cf: "all", admin: false, owners: null, owner: null, chat: null, msgs: [], more: false, mf: "all", mq: "", cc: {}, sq: false, ld: false, rq: 0, cerr: false, capprox: false };
+const S = { tab: "home", me: null, photoLinks: [], chats: null, q: "", cf: "all", admin: false, owners: null, owner: null, chat: null, msgs: [], more: false, mf: "all", mq: "", cc: {}, sq: false, ld: false, rq: 0, cerr: false, capprox: false };
 const myId = () => S.me && S.me.user.id;
 const save = (k, v) => { try { localStorage.setItem("zg:" + k, JSON.stringify(v)); } catch (e) {} };
 const load = k => { try { return JSON.parse(localStorage.getItem("zg:" + k)); } catch (e) { return null; } };
 
 /* ═══ экраны ═══ */
-const TABS = [["home", "Главная", "home"], ["chats", "Чаты", "chats"], ["cmds", "Команды", "cmd"], ["cases", "Кейсы", "gift"], ["prof", "Профиль", "user"]];
+const TABS = [["home", "Главная", "home"], ["chats", "Чаты", "chats"], ["photo", "Фото", "camera"], ["cmds", "Команды", "cmd"], ["cases", "Кейсы", "gift"], ["prof", "Профиль", "user"]];
 function nav() { const cur = S.tab === "set" ? "prof" : S.tab; $("#nv").innerHTML = TABS.map(([k, t, i]) => `<button data-a="tab" data-k="${k}" class="${cur === k ? "on" : ""}">${ic(i)}<span>${t}</span></button>`).join(""); }
 const prem = u => u.premium ? `<span class="pill ac">Premium</span>` : `<span class="pill">Free</span>`;
 const sk = n => Array.from({ length: n }, () => `<div class="sk" style="height:76px;margin-bottom:10px"></div>`).join("");
@@ -1164,9 +1165,14 @@ function vProf() {
   ${Object.entries(plans).map(([s, d]) => `<button class="card plan" data-a="buy" data-s="${s}"><span><b>${d} ${plural(d, ["день", "дня", "дней"])}</b><br><span class="mu sm">${(s / d).toFixed(1)} ★ в день</span></span><span class="star">${s} <svg viewBox="0 0 24 24">${P.star}</svg></span></button>`).join("")}`;
 }
 
+function vPhotoLinks() {
+  const rows = (S.photoLinks || []).map(x => `<div class="card chat in" style="padding:14px;margin-bottom:9px"><div class="g"><b>${esc(x.platform)} · ${x.revoked_at ? "Отключена" : new Date(x.expires_at).getTime() < Date.now() ? "Истекла" : "Активна"}</b><span class="mu sm ell">${esc(x.source_url)}</span><span class="mu sm">До ${new Date(x.expires_at).toLocaleString("ru-RU")}</span></div>${!x.revoked_at && new Date(x.expires_at).getTime() > Date.now() ? `<div style="display:flex;gap:6px"><button class="btn sec" style="width:auto;padding:9px 12px" data-a="plcopy" data-v="${esc(x.url)}">Копировать</button><button class="btn bad" style="width:auto;padding:9px 12px" data-a="plrevoke" data-id="${x.id}">Отключить</button></div>` : ""}</div>`).join("");
+  return `<div class="top"><h1>Фото по ссылке</h1></div><section class="card in" style="padding:16px"><b>Создать страницу</b><p class="mu sm">Вставь ссылку на TikTok, YouTube или VK Видео. Получатель увидит честное уведомление о камере и сам решит, разрешать ли съёмку.</p><label class="search" style="margin:10px 0 4px">${ic("share")}<input id="pl-url" type="url" placeholder="https://www.tiktok.com/..." autocomplete="url"></label><button class="btn" data-a="plcreate">Создать ссылку</button><div class="mu sm" style="margin-top:12px">Free: до 3 фото в день, без видео. Premium: фото с передней и задней камер и видео до 60 секунд (до 5 МБ на файл). Камера включается только после согласия и разрешения браузера.</div></section><div class="lb">Мои ссылки</div>${rows || `<div class="card empty in"><b>Пока ссылок нет</b>Создай первую ссылку выше.</div>`}<button class="btn sec" data-a="plload">Обновить список</button>`;
+}
+
 function render() {
   nav();
-  const f = { home: vHome, chats: vChats, set: vSet, prof: vProf, cmds: vLocked(vCmds, "Команды"), cases: vCases }[S.tab];
+  const f = { home: vHome, chats: vChats, photo: vPhotoLinks, set: vSet, prof: vProf, cmds: vLocked(vCmds, "Команды"), cases: vCases }[S.tab];
   const a = $("#app"), st = a.scrollTop;
   a.innerHTML = (limited() && S.tab !== "prof" ? `<div class="limb">🔒 Доступ ограничен</div>` : "") + f(); a.scrollTop = st;
 }
@@ -1933,7 +1939,12 @@ function retry() {
 /* ═══ действия ═══ */
 const adminErr = (e, f) => { const m = String(e && e.message || e); return /reauth/.test(m) ? "Закрой и снова открой Mini App: для очистки нужен свежий вход" : /rate_limited/.test(m) ? "Слишком часто, подожди немного" : f; };
 const A = {
-  tab: d => { S.tab = d.k; render(); hap("light"); if (d.k === "chats" && !S.chats) loadChats(); if (d.k === "prof") { loadStory(); loadRef(); } if (d.k === "cases") loadCases(); $("#app").scrollTop = 0; },
+  plload: async () => { try { const r = await api("photo_links"); S.photoLinks = r.links || []; render(); } catch (e) { toast("Не удалось загрузить ссылки"); } },
+  plcreate: async () => { const el = $("#pl-url"), url = (el && el.value || "").trim(); if (!url) return toast("Вставь ссылку на видео"); try { const r = await api("photo_link_create", { url }, 20000); S.photoLinks = await api("photo_links").then(x => x.links || []); render(); sheet(`<h2>Ссылка создана</h2><p class="mu sm">${esc(r.platform)} · действует до ${new Date(r.expires_at).toLocaleString("ru-RU")}</p><div class="card" style="padding:12px;word-break:break-all;margin:14px 0">${esc(r.url)}</div><button class="btn" data-a="plcopy" data-v="${esc(r.url)}">${ic("copy",18)} Скопировать ссылку</button><button class="btn sec" data-a="unsheet">Закрыть</button>`); hap("medium"); } catch (e) { const m = String(e && e.message || e); toast(/unsupported_url/.test(m) ? "Поддерживаются только TikTok, YouTube и VK Видео" : /link_limit/.test(m) ? "Можно иметь не более 20 активных ссылок" : "Не удалось создать ссылку"); } },
+  plcopy: d => { copyTxt(d.v); toast("Ссылка скопирована"); },
+  plrevoke: async d => { if (!confirm("Отключить эту ссылку?")) return; try { await api("photo_link_revoke", { id: +d.id }); S.photoLinks = await api("photo_links").then(x => x.links || []); render(); toast("Ссылка отключена"); } catch (e) { toast("Не удалось отключить ссылку"); } },
+  tab: d => {
+ S.tab = d.k; render(); hap("light"); if (d.k === "chats" && !S.chats) loadChats(); if (d.k === "photo") A.plload(); if (d.k === "prof") { loadStory(); loadRef(); } if (d.k === "cases") loadCases(); $("#app").scrollTop = 0; },
   cf: d => { S.cf = d.k; render(); },
   open: d => { hap(); openChat(d.id, d.n); },
   close: closeChat,

@@ -2,8 +2,9 @@
 <html lang="ru" data-t="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src https://*.supabase.co https://telegram.org; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=5">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ntIPBh8b2NCZ/K4H58iUvSwG9+05lA30ulDdZUAJhr0=' 'sha256-Hz5xg7IUodg+h6b4Iv1LUuVng/FSI8SNWwD2dKJRLmg=' https://telegram.org/js/telegram-web-app.js https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src https://zdqhpnlpqxsilkpxjkxk.supabase.co https://telegram.org; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0b0e13">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="zg-favicon-32.png">
@@ -870,6 +871,154 @@ html.scr body::after,html.scr .em,html.scr .fl,html.scr .fl *,html.scr svg g{ani
 
 /* ═══ Фото по ссылке: список ссылок владельца ═══ */
 
+/* Архив. Каждая строка имеет собственную высоту, в том числе в режиме выбора. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#app,#chat{max-width:760px;margin-inline:auto}
+#app{overflow-x:hidden}
+#chat{isolation:isolate}
+#cb{min-height:0;min-width:0;display:block;overflow-anchor:none}
+#cb>.more,#cb>.day,#cb>.hint{display:block;width:fit-content;max-width:100%;margin-inline:auto;text-align:center}
+#cb .mr{flex:none;min-width:0;align-items:flex-start}
+#cb .mr.in,#cb .mr.in .msg,#cb .mr.in .rx{animation:none}
+#chat #cb .mr .msg{display:flex;flex-flow:column nowrap;width:fit-content;min-width:0;max-width:min(86%,500px);word-break:normal;overflow-wrap:anywhere;letter-spacing:normal}
+#chat #cb .msg>*{min-width:0;max-width:100%;flex-shrink:0}
+#chat #cb .mr .msg .tx,#chat #cb .msg .ed span,#cb .vtt{white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;tab-size:3;line-height:1.45;word-break:normal}
+#chat #cb .mr .msg .tx{font:400 15.5px/1.44 var(--fb);letter-spacing:normal;user-select:text;-webkit-user-select:text}
+#chat #cb.sel-on .msg .tx{user-select:none;-webkit-user-select:none}
+#chat #cb .msg .mf{margin-top:4px;gap:4px 8px;align-items:end;flex-wrap:wrap}
+#chat #cb .mf .meta{line-height:1.3;float:none;white-space:nowrap;margin:0 0 0 auto;padding:0;opacity:.73;font-variant-numeric:tabular-nums}
+#chat #cb .mf .rxs{min-width:0;flex:1 1 auto;margin:0}
+#chat #cb .msg.bare .meta{padding:3px 8px;opacity:1}
+#chat #cb .msg .am{flex:none;margin:0;align-self:flex-start;width:var(--mw,280px);max-width:100%;min-width:0}
+#chat #cb .msg .am+.tx,#chat #cb .msg .fr+.tx{margin-top:7px}
+#chat #cb .msg .am[data-t=sticker]{width:166px}
+#chat #cb .msg .am[data-t=video_note]{width:210px}
+#chat #cb .msg .am :is(img,video,.tgs){width:100%;height:auto;max-width:100%!important;max-height:min(350px,56vh);object-fit:contain;display:block}
+#chat #cb .msg .am .tgs,#chat #cb .msg .am video.vn,#chat #cb .msg .am.stkr :is(img,video){width:100%;aspect-ratio:1;height:auto;object-fit:contain;max-height:none}
+#chat #cb .msg .am.video-frame>:is(img,video,.sk,.pl){width:100%;height:auto!important;aspect-ratio:var(--ratio);object-fit:contain;max-height:min(350px,56vh);min-height:0;min-width:0}
+#chat #cb .msg .am .pl img{height:100%;width:100%;object-fit:cover}
+#chat #cb .msg .am .ap{width:100%;gap:7px}
+#cb .apl{gap:1px;overflow:hidden}#cb .apl b{min-width:0;flex:1 1 0}
+#cb .fr{width:260px;min-width:0;gap:8px}#cb .pl{min-width:0;width:100%}
+#cb .rqx{min-width:0}#cb .msg .vt{width:100%;line-height:1.45}
+#cb .vtt{max-height:none;overflow:visible}
+#chat .ch-h{gap:6px}#chat .ch-t{flex:1 1 0}#chat .ch-t>*{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#chat .ch-f{padding-inline:9px}
+#chat .tabs{grid-template-columns: .76fr 1.15fr 1.25fr .84fr;padding:3px;gap:1px}
+#chat .tabs button{min-width:0;font-size:clamp(10px,2.9vw,12px);line-height:1.4;padding:6px 0}
+#chat .tabs b{font-size:clamp(12px,3.8vw,16px);font-variant-numeric:tabular-nums}
+.selbar{gap:6px;padding-inline:8px}.selbar .btn{min-width:0;padding:4px 10px;font-size:13px;text-align:center;line-height:1.24}
+#cl{border:1px solid var(--bd);background:var(--sf);border-radius:22px;overflow:hidden}
+#cl .chat{background:transparent;box-shadow:none;border:0;border-radius:0;margin:0;animation:none;gap:11px;padding:13px;transition:background .16s}
+#cl .chat+.chat{border-top:1px solid var(--bd)}
+#cl .chat:active{background:var(--sf2)}
+#cl .l1{align-items:center;margin-bottom:4px}
+#cl .l1>b{font-size:15.5px;font-weight:600;min-width:0}
+#cl .l1>.mu{flex:none;font-size:11.5px;white-space:nowrap}
+.ar-line{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;line-height:1.4}
+.ar-line .ell{flex:1 1 85px;min-width:0}
+.ar-line .badge{margin:0;white-space:nowrap}
+.ar-stat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 6px;padding:14px 16px 16px;border:1px solid var(--bd);border-radius:21px;background:var(--sf);margin-bottom:14px}
+.ar-stat div:last-of-type{text-align:right}
+.ar-stat b{display:block;font:600 clamp(17px,5vw,24px)/1.22 var(--fb);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;letter-spacing:-.03em}
+.ar-stat span{font-size:12px;color:var(--mu)}
+.ar-stat .ar-del b{color:var(--rd)}
+.ar-track{display:flex;grid-column:1/-1;border-radius:6px;overflow:hidden;gap:2px;height:7px}
+.ar-track i{flex:1;background:#719df9}.ar-track i+i{flex:0 0 var(--pct);background:var(--rd);min-width:var(--min)}
+@media(max-width:370px){
+ #chat .ch-h{padding-inline:6px;gap:3px}#chat .ch-h .ib{width:34px;height:36px}
+ #chat #cb .mr .msg{max-width:91%}#chat #cb .msg .am.stkr{width:148px}
+ #chat .selbar .btn{font-size:12px;padding-inline:7px}
+ #chat .ch-h .stkc{font-size:11px!important;padding-inline:3px}
+ #chat .ch-f{padding-inline:5px}
+}
+@media(min-width:761px){#chat.open{box-shadow:0 0 0 100vmax var(--bg)}}
+@media(max-height:480px){#chat .ch-h{padding-block:3px}#chat .ch-f{padding-block:3px}#chat .tabs button{flex-direction:row;justify-content:center;gap:4px}}
+/* Кейсы */
+#app .csg{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2.6vw,15px)}
+#app .cs{min-width:0;min-height:0;gap:4px;padding:12px 10px 11px;border-radius:22px;background:radial-gradient(ellipse 75% 48% at 50% 34%,color-mix(in srgb,var(--c) 27%,#11111e),transparent),linear-gradient(155deg,#191a25,#0c0d15 75%);border:1px solid color-mix(in srgb,var(--c) 26%,#24232d);box-shadow:inset 0 1px 0 #ffffff10,0 6px 14px #0001}
+#app .cs-a{margin:13px 0 6px;width:96%}
+#app .cs .cs-rk{top:13px;left:12px}
+#app .cs .cs-rk svg{height:10px;width:10px}
+#app .cs-edition{font-size:11px;top:8px;right:9px;min-width:22px;line-height:19px;border-radius:50%;border:1px solid #ffffff36;color:#dddde8;padding:0;background:#ffffff0b}
+#app .cs-n{font-size:clamp(15px,4.2vw,18px);font-weight:680;line-height:1.3}
+#app .cs-top{font-weight:500;letter-spacing:0;font-size:12px;border:0;background:none;color:#b5bbcc;padding:0;gap:4px;flex-wrap:wrap;justify-content:center}
+#app .cs-top b{color:var(--c);font-weight:600}
+#app .cs-b{margin-top:7px;height:auto;min-height:43px;line-height:1.26;padding:7px 4px;flex-wrap:wrap;font-size:13px;border-radius:14px;box-shadow:none;text-shadow:none}
+#app .cs-b:not(.mu){background:var(--c);color:#0a101a!important;border:none}
+#app .cs-b:not(.mu) .mu{color:inherit;font-weight:500}
+#app .cs-b svg{fill:#151521;width:14px;height:14px}
+#app .cs-b.mu{color:#d8dced;background:#ffffff0e}
+#app .cs-b:focus-visible,#app .cs-edition:focus-visible{outline:2px solid white;outline-offset:2px}
+#app .csn{border:0;background:var(--sf2);border-radius:15px;line-height:1.48;padding:10px 13px;font-size:13px}
+#app .csh{font-weight:650;letter-spacing:0;text-transform:none;font-size:16px}
+#app .cs .zs-gl{opacity:.52}#app .cs .zs-r{border-width:1px}
+#app .cs .zs-c:not(.in){animation:zgHover 5.2s ease-in-out infinite;animation-delay:calc(-1 * var(--sd))}
+@keyframes zgHover{50%{transform:translateY(-3%) rotate(-1deg)}}
+@media(min-width:600px){#app .csg.paid-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#app .cs-a{max-width:190px}}
+#sheet .cs-hd{gap:10px}#sheet .cs-hd .cs-a{width:32%;max-width:130px}
+#sheet .cs-pr{gap:8px;padding:8px 10px;margin:0 -6px}
+#sheet .cs-pd{width:76px;padding:6px 3px;font-size:13px}
+#sheet .cs-pg b{font-size:12px;overflow-wrap:anywhere}
+#sheet .cs-pg i:after{min-width:1px}
+#sheet .cs-pp{font-variant-numeric:tabular-nums}
+#sheet .cs-hd+div~.btn{height:auto;min-height:48px;line-height:1.25;padding:10px;text-align:center}
+#cso{background:#070910;background:radial-gradient(ellipse at 50% 43%,color-mix(in srgb,var(--c) 16%,#0d0e18),#070910 72%);padding:calc(14px + var(--sat)) 18px calc(14px + var(--sab));overflow:hidden}
+#cso.on{animation:zgEnter .25s ease both}
+@keyframes zgEnter{from{opacity:0}to{opacity:1}}
+#cso .cso-in{gap:12px;width:100%;max-width:440px;margin:auto}
+#cso .cso-art{width:min(82vw,345px,49vh);margin-block:5px 16px}
+.zg-orbit{position:absolute;inset:4% 5% 1%;border-radius:50%;border:1px solid #ffffff13;pointer-events:none}
+.zg-orbit:before,.zg-orbit:after{content:"";position:absolute;inset:-9%;border-radius:50%;background:repeating-conic-gradient(var(--c) 0deg .45deg,transparent .45deg 6deg);mask:radial-gradient(circle,transparent 65%,#000 65.2% 68%,transparent 68.3%);opacity:.37;animation:zgClock 32s linear infinite}
+.zg-orbit:after{inset:-16%;background:conic-gradient(transparent 65%,var(--c),transparent 90%);mask:radial-gradient(circle,transparent 69%,#000 69.2% 69.5%,transparent 69.7%);animation-duration:5s}
+@keyframes zgClock{to{transform:rotate(360deg)}}
+.zg-stage{font-weight:600;letter-spacing:.13em;text-transform:uppercase;font-size:11px;color:var(--c);position:relative}
+.zg-skip{z-index:10;min-height:42px;padding:0 19px;border-radius:24px;border:1px solid #ffffff26;color:#e3e5ef;font-size:13px;background:#ffffff09;margin-top:12px}
+#cso .cso-t{font-size:clamp(22px,6vw,30px);letter-spacing:-.03em}
+#cso .cso-s{font-size:14px;color:#c2c6d6;line-height:1.45}
+#cso .cso-rl{margin:18px -18px;width:calc(100% + 36px);height:168px}
+#cso .cso-st{top:24px;left:50%;width:max-content;gap:12px}
+#cso .cso-pt{background:none;box-shadow:none;width:2px;margin-left:-1px}
+#cso .cso-pt:before,#cso .cso-pt:after{filter:drop-shadow(0 0 5px var(--c));border-width:9px;margin-left:-9px}
+#cso .cso-st .cso-ti{width:96px;transition:transform .19s,opacity .22s}
+#cso .cso-st .cso-ti.win{transform:scale(1.11);box-shadow:0 0 26px -4px var(--rc);border-color:#fff}
+#cso .cso-st .cso-ti.hot{transform:scale(1.04)}
+#cso .cso-card{overflow:hidden;padding:24px 12px;width:min(78vw,310px);min-width:0;border-radius:28px;border:1px solid color-mix(in srgb,var(--rc) 55%,#242531);box-shadow:inset 0 1px 1px #ffffff38,0 0 72px -30px var(--rc)}
+#cso .cso-win{animation:zgPrize .45s cubic-bezier(.16,.85,.25,1.14) both;gap:16px;max-width:100%}
+@keyframes zgPrize{from{transform:perspective(650px) rotateX(-20deg) translateY(24px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+#cso .cso-big{font-size:clamp(62px,17vw,86px);font-weight:800;letter-spacing:-.05em}
+#cso .cso-unit{font-weight:600}
+#cso .cso-in .btn{margin:0;height:48px;border-radius:16px}
+#cso .cso-in .btn:not(.sec){background:var(--c);color:#10121d}
+.zg-gem{display:block;width:74px;height:74px;margin:0 auto 15px;filter:drop-shadow(0 5px 14px color-mix(in srgb,var(--rc) 42%,transparent))}
+.zg-gem svg{width:100%;height:100%;stroke:none}
+.zg-chance{font-size:12px;color:#d4d7e5;margin-top:14px;font-variant-numeric:tabular-nums}
+#cso .cso-fl.on{opacity:.35;animation:zgFlash .48s ease-out both}
+@keyframes zgFlash{0%,100%{opacity:0}15%{opacity:.44}}
+@media(max-height:570px){#cso .cso-in{gap:7px}#cso .cso-card{padding:13px}#cso .zg-gem{width:42px;height:42px;margin-bottom:7px}#cso .cso-win{gap:8px}#cso .cso-big{font-size:54px}.zg-skip{margin-top:0}#cso .cso-art{margin:0;width:min(68vw,42vh)}}
+@media(max-height:420px){#cso .cso-rl{margin-block:0}#cso .zg-gem{display:none}#cso .cso-card{padding:8px}#cso .cso-in .btn{height:36px}#cso .cso-unit,#cso .zg-chance{margin-top:2px}#cso .cso-t{font-size:18px}}
+@media(prefers-reduced-motion:reduce){#cso *,#cso.on,#app .cs *{animation:none!important;transition:none!important}}
+#ctx .cx-menu{max-height:calc(100dvh - var(--sat) - var(--sab) - 24px);overflow-y:auto;overscroll-behavior:contain}
+#ctx .cx-clone{overflow-wrap:anywhere;letter-spacing:normal}
+#ctx .cx-clone .tx{font:400 15.5px/1.44 var(--fb);white-space:pre-wrap;tab-size:3;unicode-bidi:plaintext}
+#ctx .cx-clone .am,#ctx .cx-clone .fr{min-width:0;max-width:100%}
+#ctx .cx-clone .am :is(img,video){max-width:100%!important;max-height:350px;object-fit:contain}
+#ctx .cx-clone .mf{flex-wrap:wrap}
+#sheet{max-width:650px;margin-inline:auto;max-height:calc(96dvh - var(--sat));overflow-wrap:anywhere;overscroll-behavior:contain}
+#chat .ch-b .msg .tx mark{padding:0}
+#chat .tabs b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cb .msg .tag{line-height:1.35;flex-wrap:wrap}
+#cso .zg-stage{max-width:100%;overflow-wrap:anywhere}
+#cso .cso-in{max-height:100%}
+#cso .cso-in:has(.cso-win){overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:8px 0}
+#cso .cso-in:has(.cso-win)>*{flex:none}
+#cso .cso-win .pt{pointer-events:none}
+#cso .cso-in .btn{flex:none}
+#cso .cso-art .zk{pointer-events:none}
+#app .cs .cs-edition{z-index:3}
+#app .cs .cs-edition::before{content:"";position:absolute;inset:-9px}
+@media(min-width:761px){#chat.open{background:var(--bg)}}
+@media(max-height:480px) and (max-width:540px){#chat .tabs button{flex-direction:column;gap:0;padding:2px 0}#chat .tabs button b{font-size:12px}}
 </style>
 </head>
 <body>
@@ -886,12 +1035,12 @@ html.scr body::after,html.scr .em,html.scr .fl,html.scr .fl *,html.scr svg g{ani
 <script>
 /* ═══ адрес Edge Function ═══ */
 const API = "https://zdqhpnlpqxsilkpxjkxk.supabase.co/functions/v1/super-api";
-try { fetch(API, { method: "GET", mode: "no-cors", keepalive: true }); } catch (e) {}   // прогрев функции, пока рисуется интерфейс
+try { if(window.__tg?.initData) fetch(API, { method: "GET", mode: "no-cors", keepalive: true }); } catch (e) {}   // прогрев функции, пока рисуется интерфейс
 
 let tg = window.__tg || (window.Telegram && window.Telegram.WebApp);
-window.__swap = w => { tg = w; try { w.ready(); w.expand(); } catch (e) {} };
+window.__swap = w => { tg = w; try { w.BackButton.onClick(onBack);if(S.chat||$("#cso.on"))w.BackButton.show();w.ready(); w.expand(); } catch (e) {} };
 const DEMO = !(tg && tg.initData);
-window.addEventListener("error", e => { try { toast("Ошибка: " + e.message); } catch (x) {} });
+window.addEventListener("error", e => { if(e.message && e.message!=="Script error.")console.warn("Ошибка интерфейса",e.lineno); });
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -1004,7 +1153,7 @@ const body = m => m.text ? hl(esc(m.text)) : (m.type === "document" || MEDIA.has
 let tt; function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2400); }
 
 /* ═══ тема ═══ */
-const pref = () => localStorage.getItem("zg:theme") || "auto";
+const pref = () => {try{return localStorage.getItem("zg:theme")||"auto"}catch{return "auto"}};
 function applyTheme() {
   const p = pref(), sys = (tg && tg.colorScheme) || (matchMedia("(prefers-color-scheme:light)").matches ? "light" : "dark");
   const t = p === "auto" ? sys : p; document.documentElement.dataset.t = t;
@@ -1017,15 +1166,17 @@ async function api(action, p = {}, ms) {
   if (DEMO) return demo(action, p);
   const body = JSON.stringify({ action, tz: -new Date().getTimezoneOffset(), ...p });
   let last;
-  const N = ms ? 1 : 3;
+  const N = !ms && ["me","chats","messages","admin_chats","admin_messages","chat_info","chat_counts","cases_state","ref_state","story_state","peer_info"].includes(action) ? 3 : 1;
   for (let i = 0; i < N; i++) {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || (i ? 15000 : 8000));
     try {
       const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-init-data": tg.initData }, body, signal: ac.signal });
-      const j = await r.json().catch(() => ({}));
+      const j = await r.json().catch(() => null);
+      if(!j || typeof j!=="object") throw new Error("invalid_response");
       if (r.status >= 500 && i < N - 1) { last = new Error(j.error || r.status); await sleep(400 * (i + 1)); continue; }
       if (j && Array.isArray(j.messages)) for (const m of j.messages) if (m && m.transcription && VTYPES.has(m.type) && VT[m.id] === undefined) VT[m.id] = m.transcription; // расшифровки приходят вместе с сообщениями
-      if (j.error === "unauthorized") toast("Сессия устарела: закрой и снова открой приложение");
+      if(j.error==="reauth")toast("Для удаления открой приложение заново");
+      else if (j.error === "unauthorized") toast("Сессия устарела: закрой и снова открой приложение");
       else if (j.error === "limited") toast("Доступ ограничен");
       else if (j.error === "verify") toast("Открой чат с ботом, отправь /start и пройди проверку");
       else if (j.error === "not_connected") toast("Сначала подключи бота: Настройки → Изменить профиль → Автоматизация чатов");
@@ -1044,7 +1195,10 @@ function demo(a, p) {
   if (a === "chats" || a === "admin_chats") return { chats: [{ chat_id: 9, chat_name: "Алина", username: "alina", cur: 42, best: 60, cnt: 842, deleted_cnt: 12, last_at: new Date(now - 3e5).toISOString() }, { chat_id: 8, chat_name: "Макс", username: "max", cur: 7, best: 12, at_risk: true, cnt: 301, deleted_cnt: 0, last_at: new Date(now - 9e6).toISOString() }, { chat_id: 7, chat_name: "Мама", username: null, cnt: 128, deleted_cnt: 2, last_at: new Date(now - 864e5).toISOString() }] };
   if (a === "messages" || a === "admin_messages") {
     const rp = (id, n, t, y) => ({ m: id, n, t, y });
-    let L = [M(1, "Хорошо", { me: 1 }), M(2, "Встретимся в семь у метро", {}), M(3, "Нормально, а у тебя?", { me: 1, ed: ["Норм, а у тебя?"], rx: [{ e: "❤️", u: 9 }] }), M(4, "Привет! Как дела? Короче, я сегодня освобожусь пораньше, если что, пиши, заберу тебя по дороге и поедем вместе", {}), M(9, "", { ty: "animation" }), M(5, "Ладно, ладно", { me: 1, rp: rp(2, "Алина", "Встретимся в семь у метро", "text") }), M(6, "Только давай без опозданий, как в прошлый раз 😄", { rx: [{ e: "🔥", u: 1 }, { e: "😂", u: 1 }, { e: "😂", u: 9 }] }), M(7, "", { ty: "photo" }), M(8, "Смотри, какой закат вчера был 😍", {}), M(9, "Красота!", { me: 1, rp: rp(7, "Алина", "", "photo") }), M(10, "", { ty: "photo", me: 1 }), M(11, "Да, сейчас гляну", { me: 1, rx: [{ e: "👍", u: 9 }] }), M(12, "Ты видел это?", { del: 1 })];
+    let L = [M(1, "Хорошо", { me: 1 }), M(2, "Встретимся в семь у метро", {}), M(3, "Нормально, а у тебя?", { me: 1, ed: ["Норм, а у тебя?"], rx: [{ e: "❤️", u: 9 }] }), M(4, "Привет! Как дела? Короче, я сегодня освобожусь пораньше, если что, пиши, заберу тебя по дороге и поедем вместе", {}), M(13, "", { ty: "animation" }), M(5, "Ладно, ладно", { me: 1, rp: rp(2, "Алина", "Встретимся в семь у метро", "text") }), M(6, "Только давай без опозданий, как в прошлый раз 😄", { rx: [{ e: "🔥", u: 1 }, { e: "😂", u: 1 }, { e: "😂", u: 9 }] }), M(7, "", { ty: "photo" }), M(8, "Смотри, какой закат вчера был 😍", {}), M(9, "Красота!", { me: 1, rp: rp(7, "Алина", "", "photo") }), M(10, "", { ty: "photo", me: 1 }), M(11, "Да, сейчас гляну", { me: 1, rx: [{ e: "👍", u: 9 }] }), M(12, "Ты видел это?", { del: 1 })];
+    if(p.filter==="edited")L=L.filter(x=>x.edits?.length);
+    if(p.filter==="deleted")L=L.filter(x=>x.deleted_at);
+    if(p.filter==="media")L=L.filter(x=>x.type!=="text");
     if (p.q) L = L.filter(x => (x.text || "").toLowerCase().includes(String(p.q).toLowerCase()));
     if (p.after) L = [];
     return { more: false, moreNew: false, messages: L.reverse() };
@@ -1069,8 +1223,10 @@ function demo(a, p) {
 /* ═══ состояние ═══ */
 const S = { tab: "home", me: null, chats: null, q: "", cf: "all", admin: false, owners: null, owner: null, chat: null, msgs: [], more: false, mf: "all", mq: "", cc: {}, sq: false, ld: false, rq: 0, cerr: false, capprox: false };
 const myId = () => S.me && S.me.user.id;
-const save = (k, v) => { try { localStorage.setItem("zg:" + k, JSON.stringify(v)); } catch (e) {} };
-const load = k => { try { return JSON.parse(localStorage.getItem("zg:" + k)); } catch (e) { return null; } };
+const privateKeys=new Set(["me","chats","vt"]);
+for(const k of privateKeys){try{localStorage.removeItem("zg:"+k)}catch{}}
+const save = (k, v) => { if(privateKeys.has(k))return; try { localStorage.setItem("zg:" + k, JSON.stringify(v)); } catch (e) {} };
+const load = k => { if(privateKeys.has(k))return null; try { return JSON.parse(localStorage.getItem("zg:" + k)); } catch (e) { return null; } };
 
 /* ═══ экраны ═══ */
 const TABS = [["home", "Главная", "home"], ["chats", "Чаты", "chats"], ["cmds", "Команды", "cmd"], ["cases", "Кейсы", "gift"], ["prof", "Профиль", "user"]];
@@ -1110,8 +1266,14 @@ function openAr() {
   S.arDeep = true; S.arName = AR.n; document.body.classList.add("ar-only"); A.owner({ id: AR.id }); return true;
 }
 function vChats() {
-  const head = `<div class="top"><h1>${S.arDeep ? "Архив" : "Чаты"}</h1>${S.owner ? `<button class="pill" data-a="ownback">${ic("back", 14)} ${S.arDeep ? "Закрыть" : "Назад"}</button>` : ""}</div>${S.owner ? `<div class="ownb"><span>🔒</span><div>Архив пользователя <b>${esc(S.arName || "ID " + S.owner)}</b> · ID ${S.owner}<br><span class="mu sm">Просмотр архива. Сообщения не меняются, чистить может только админ.</span></div></div>${S.chats && S.chats.length ? `<button class="btn bad" data-a="admall">${ic("trash", 18)}Очистить весь архив пользователя</button>` : ""}` : ""}`;
-  const seg = ""; // общий список «Все пользователи» убран: чужой архив открывается только из профиля человека
+  const head = `<div class="top"><h1>Архив</h1>${S.owner ? `<button class="pill" data-a="ownback">${ic("back", 14)} ${S.arDeep ? "Закрыть" : "Назад"}</button>` : ""}</div>${S.owner ? `<div class="ownb"><span>🔒</span><div>Архив пользователя <b>${esc(S.arName || "ID " + S.owner)}</b> · ID ${S.owner}<br><span class="mu sm">Просмотр архива. Сообщения не меняются, чистить может только админ.</span></div></div>${S.chats && S.chats.length ? `<button class="btn bad" data-a="admall">${ic("trash", 18)}Очистить весь архив пользователя</button>` : ""}` : ""}`;
+  const all=S.chats?.reduce((a,c)=>a+(Number(c.cnt)||0),0)||0;
+  const removed=S.chats?.reduce((a,c)=>a+(Number(c.deleted_cnt)||0),0)||0;
+  const pct=all?Math.min(100,100*removed/all):0;
+  const seg=all?`<section class="ar-stat" aria-label="Статистика чатов в списке">
+    <div><b>${fmt(all)}</b><span>Всего сообщений</span></div>
+    <div class="ar-del"><b>${fmt(removed)}</b><span>Удалено · ${pct>0&&pct<.1?"&lt;0,1":pct.toLocaleString("ru-RU",{maximumFractionDigits:1})}%</span></div>
+    <div class="ar-track" style="--pct:${pct}%;--min:${removed?2:0}px"><i></i><i></i></div></section>`:"";
   if (!S.chats) return head + seg + sk(5);
   const q = S.q.trim().toLowerCase();
   const list = S.chats.filter(c => (S.cf === "all" || c.deleted_cnt > 0) && (!q || String(c.chat_name || "").toLowerCase().includes(q) || String(c.username || "").toLowerCase().includes(q)));
@@ -1122,7 +1284,7 @@ function vChats() {
 function chatRows(list) {
   if (S.cerr && !(S.chats && S.chats.length)) return `<div class="card empty"><b>Не удалось загрузить чаты</b>Архив на месте, просто сервер не ответил.<button class="btn" style="margin-top:16px" data-a="reload">Повторить</button></div>`;
   if (!list.length) return `<div class="card empty"><b>${S.chats && S.chats.length ? "Ничего не найдено" : "Чатов пока нет"}</b>${S.chats && S.chats.length ? "" : "Они появятся, как только бот сохранит первые сообщения."}</div>`;
-  return list.map((c, i) => `<button class="card chat in" style="animation-delay:${Math.min(i, 8) * 30}ms" data-a="open" data-id="${c.chat_id}" data-n="${esc(c.chat_name || "")}">${av(c.chat_name, c.chat_id)}<div class="g"><div class="l1"><b class="ell">${esc(c.chat_name || "Чат " + c.chat_id)}${stkChip(c)}</b><span class="mu sm">${c.last_at ? ago(c.last_at) : ""}</span></div><div class="mu sm ell">${c.username ? "@" + esc(c.username) + " · " : ""}${fmt(c.cnt)} ${plural(c.cnt, ["сообщение", "сообщения", "сообщений"])}${c.deleted_cnt > 0 ? ` <span class="badge">${c.deleted_cnt} удал.</span>` : ""}</div></div></button>`).join("");
+  return list.map((c, i) => `<button class="card chat in" style="animation-delay:${Math.min(i, 8) * 30}ms" data-a="open" data-id="${c.chat_id}" data-n="${esc(c.chat_name || "")}">${av(c.chat_name, c.chat_id)}<div class="g"><div class="l1"><b class="ell">${esc(c.chat_name || "Чат " + c.chat_id)}${stkChip(c)}</b><span class="mu sm">${c.last_at ? ago(c.last_at) : ""}</span></div><div class="mu sm ar-line"><span class="ell">${c.username ? "@" + esc(c.username) + " · " : ""}${fmt(c.cnt)} ${plural(c.cnt, ["сообщение", "сообщения", "сообщений"])}</span>${c.deleted_cnt > 0 ? ` <span class="badge">${fmt(c.deleted_cnt)} удал.</span>` : ""}</div></div></button>`).join("");
 }
 
 const tgl = (k, v) => `<button class="tg ${v ? "on" : ""}" data-a="tog" data-k="${k}" role="switch" aria-checked="${!!v}" aria-label="${k}"></button>`;
@@ -1179,12 +1341,12 @@ function render() {
 const rxWho = u => (u != null && Number(u) === Number(S.owner || myId())) ? (S.owner ? String(S.arName || "В").trim().slice(0, 1).toUpperCase() : "Я") : ((S.chat && S.chat.n) || "?").trim().slice(0, 1).toUpperCase();
 const rxHtml = m => {
   const g = new Map();
-  (m.reactions || []).forEach(x => { const r = typeof x === "string" ? { e: x, u: null } : x; if (!g.has(r.e)) g.set(r.e, []); g.get(r.e).push(r); });
-  return [...g].map(([e, a]) => `<span class="rx">${e}${a.length > 1 ? `<b>${a.length}</b>` : `<i class="rxa">${esc(rxWho(a[0].u))}</i>`}</span>`).join("");
+  (Array.isArray(m.reactions)?m.reactions:[]).filter(Boolean).forEach(x => { const r = typeof x === "string" ? { e: x, u: null } : x; if (!g.has(r.e)) g.set(r.e, []); g.get(r.e).push(r); });
+  return [...g].map(([e, a]) => `<span class="rx">${esc(e)}${a.length > 1 ? `<b>${a.length}</b>` : `<i class="rxa">${esc(rxWho(a[0].u))}</i>`}</span>`).join("");
 };
-const edList = m => (m.edits || []).map(e => typeof e === "string" ? e : (e.text || e.old || "")).filter(Boolean);
+const edList = m => (Array.isArray(m.edits)?m.edits:[]).filter(Boolean).map(e => typeof e === "string" ? e : (e.text || e.old || "")).filter(Boolean);
 const hasMedia = m => m.type === "document" || MEDIA.has(m.type);
-const inlineMeta = m => !hasMedia(m) && !!body(m) && !edList(m).length && !(m.reactions || []).length;
+const inlineMeta = () => false;
 const metaHtml = m => `<span class="meta">${edList(m).length ? "<i>изм.</i>" : ""}<span>${hm(m.sent_at)}</span></span>`;
 const txInner = m => body(m) + (inlineMeta(m) ? metaHtml(m) : "");
 const mfHtml = m => {
@@ -1214,7 +1376,7 @@ function chatHtml() {
   const me = myId(); let out = "", last = null;
   const cc = S.cc || {}, EM = { all: "Сообщений нет", deleted: "Удалённых сообщений нет", edited: "Изменённых сообщений нет", media: "Медиа нет" };
   const tabs = [["all", "Все"], ["deleted", "Удалённые"], ["edited", "Изменённые"], ["media", "Медиа"]];
-  const flt = `<div class="ch-f"><div class="tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" aria-selected="${S.mf === k}" class="${S.mf === k ? "on" : ""} ${k === "deleted" && cc.deleted > 0 ? "hot" : ""}" data-a="mf" data-k="${k}"><b class="num">${cc[k] == null ? "·" : fmt(cc[k])}</b><span>${t}</span></button>`).join("")}</div>${S.sq || S.mq ? `<label class="search" style="margin-top:8px">${ic("search")}<input id="mq" placeholder="Поиск в этом чате" value="${esc(S.mq)}" autocomplete="off"></label>` : ""}${S.mq ? `<div class="sres">${S.ld ? "Ищу…" : S.msgs.length ? `Найдено: ${fmt(S.msgs.length)}${S.more ? "+" : ""}. Тапни по сообщению, чтобы перейти к нему в переписке.` : "Ничего не найдено"}</div>` : ""}</div>`;
+  const flt = `<div class="ch-f"><div class="tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" aria-selected="${S.mf === k}" class="${S.mf === k ? "on" : ""} ${k === "deleted" && cc.deleted > 0 ? "hot" : ""}" data-a="mf" data-k="${k}"><b class="num">${compactCount(cc[k])}</b><span>${t}</span></button>`).join("")}</div>${S.sq || S.mq ? `<label class="search" style="margin-top:8px">${ic("search")}<input id="mq" maxlength="100" placeholder="Поиск в этом чате" value="${esc(S.mq)}" autocomplete="off"></label>` : ""}${S.mq ? `<div class="sres">${S.ld ? "Ищу…" : S.msgs.length ? `Найдено: ${fmt(S.msgs.length)}${S.more ? "+" : ""}. Тапни по сообщению, чтобы перейти к нему в переписке.` : "Ничего не найдено"}</div>` : ""}</div>`;
   const ms = S.msgs;
   ms.forEach((m, i) => {
     const nd = !last || !sameDay(last, m.sent_at);
@@ -1225,7 +1387,7 @@ function chatHtml() {
     const cls = `${mine ? "me" : ""} ${m.deleted_at ? "del" : ""} ${pS ? "sp" : ""} ${nS ? "sn" : ""} ${!nS && !m.deleted_at && !bare ? "tl" : ""} ${bare ? "bare" : ""}`;
     const t = txInner(m);
     const an = S.anim && !S.ld && i >= ms.length - 14;
-    out += `<div class="mr ${mine ? "me" : ""} ${pS ? "sp" : ""} ${S.sel && S.sel.has(m.id) ? "pick" : ""} ${an ? "in" : ""}" data-mid="${m.id}"${an ? ` style="--d:${(i - (ms.length - 14)) * 32}ms"` : ""}><div class="msg ${cls}">${m.deleted_at ? `<span class="tag">${ic("trash", 12)}Удалено в ${hm(m.deleted_at)}</span>` : ""}${rqHtml(m)}${t ? `<p class="tx">${t}</p>` : ""}${mediaHtml(m)}${eds.length ? `<div class="ed"><b>Было</b><span>${eds.map(esc).join(" → ")}</span></div>` : ""}${mfHtml(m)}</div></div>`;
+    out += `<div class="mr ${mine ? "me" : ""} ${pS ? "sp" : ""} ${S.sel && S.sel.has(m.id) ? "pick" : ""} ${an ? "in" : ""}" data-mid="${m.id}"${an ? ` style="--d:${(i - (ms.length - 14)) * 32}ms"` : ""}><div class="msg ${cls}">${m.deleted_at ? `<span class="tag">${ic("trash", 12)}Удалено в ${hm(m.deleted_at)}</span>` : ""}${rqHtml(m)}${mediaHtml(m)}${t ? `<p class="tx" dir="auto">${t}</p>` : ""}${eds.length ? `<div class="ed"><b>Было</b><span>${eds.map(esc).join(" → ")}</span></div>` : ""}${mfHtml(m)}</div></div>`;
   });
   if (S.ld) out = `<div class="sk m"></div><div class="sk m r"></div><div class="sk m"></div><div class="sk m r"></div>`;
   else if (!S.msgs.length) out = `<div class="empty"><b>${S.mq ? "Ничего не найдено" : EM[S.mf] || "Ничего нет"}</b>${S.mq ? "Попробуй другое слово." : "В этом чате по этой вкладке пока пусто."}</div>`;
@@ -1299,6 +1461,7 @@ function ctxOpen(mr) {
   cl.style.cssText = `left:${r.left}px;top:${top}px;width:${r.width}px;height:${h}px;${h < r.height ? "overflow:hidden;" : ""}transform:translateY(${dy}px);transform-origin:${mine ? "right" : "left"} center;transition:none`;
   ctx.innerHTML = `<div class="cx-bg" data-a="ctxclose"></div><div class="cx-menu" style="top:${top + h + gap}px;width:${menuW}px;transform-origin:${mine ? "top right" : "top left"}">${rows.join("")}</div>`;
   ctx.appendChild(cl);
+  if(avail<120){cl.style.display="none";ctx.querySelector(".cx-menu").style.top=Math.max(12,(H-menuH)/2)+"px"}
   ctx.querySelector(".cx-menu").style.left = Math.max(12, Math.min(mine ? r.right - menuW : r.left, W - 12 - menuW)) + "px";
   CX.id = id; CX.bub = bub; CX.dy = dy; bub.style.visibility = "hidden"; ctx.classList.add("on"); hap("medium");
   cl.offsetWidth; requestAnimationFrame(() => { ctx.classList.add("open"); cl.style.transition = ""; cl.style.transform = "scale(1.025)"; });
@@ -1417,16 +1580,20 @@ document.addEventListener("click", e => {
   jump({ id: +mr.dataset.mid });
 });
 async function loadMsgs(mode) { // без аргумента: свежие; true: ранние; "newer": более новые
+  const request=S.rq;if(!S.chat)return false;
   const c = S.chat, lim = 50, older = mode === true || mode === "older", newer = mode === "newer";
   const before = older && S.msgs.length ? Math.min(...S.msgs.map(m => m.id)) : undefined;
   const after = newer && S.msgs.length ? Math.max(...S.msgs.map(m => m.id)) : undefined;
   const base = { chat_id: +c.id, limit: lim, before, after };
   const r = S.owner ? await api("admin_messages", { owner_id: S.owner, ...base, filter: S.mf === "all" ? undefined : S.mf, q: S.mq || undefined })
     : await api("messages", { ...base, filter: S.mf === "all" ? undefined : S.mf, q: S.mq || undefined });
-  const got = (r.messages || []).slice().reverse();
+  if(request!==S.rq || S.chat!==c)return false;
+  const seen=new Set(older||newer?S.msgs.map(m=>String(m.id)):[]);
+  const got=(r.messages||[]).slice().reverse().filter(m=>!seen.has(String(m.id)));
   if (newer) { S.msgs = [...S.msgs, ...got]; S.moreNew = !!r.moreNew; }
   else if (older) { S.msgs = [...got, ...S.msgs]; S.more = !!r.more; }
   else { S.msgs = got; S.more = !!r.more; S.moreNew = false; }
+  return true;
 }
 /* прыжок к сообщению: из поиска, по цитате; если его нет на экране, грузим страницу вокруг него */
 async function jump(o) {
@@ -1434,13 +1601,13 @@ async function jump(o) {
   const find = () => S.msgs.find(x => o.id ? x.id === o.id : x.message_id === o.mid);
   let m = !S.mq && S.mf === "all" ? find() : null, fresh = false;
   if (!m) {
-    const t = ++S.rq; S.mf = "all"; S.mq = ""; S.sq = false; S.ld = true; paintChat(false);
+    clearTimeout(window.__mt);const t = ++S.rq; S.mf = "all"; S.mq = ""; S.sq = false; S.ld = true; paintChat(false);
     try {
       const r = await api(S.owner ? "admin_messages" : "messages", { ...(S.owner ? { owner_id: S.owner } : {}), chat_id: +S.chat.id, around: o.id, around_mid: o.mid });
       if (t !== S.rq) return;
-      if (!(r.messages || []).length) { await loadMsgs(); S.ld = false; paintChat(true); return toast("Этого сообщения нет в архиве"); }
+      if (!(r.messages || []).length) { await loadMsgs();if(t!==S.rq)return; S.ld = false; paintChat(true); return toast("Этого сообщения нет в архиве"); }
       S.msgs = r.messages.slice().reverse(); S.more = !!r.more; S.moreNew = !!r.moreNew;
-    } catch (e) { try { await loadMsgs(); } catch (x) {} S.ld = false; paintChat(true); return toast("Не удалось перейти к сообщению"); }
+    } catch (e) { if(t!==S.rq)return;try { await loadMsgs(); } catch (x) {} if(t!==S.rq)return;S.ld = false; paintChat(true); return toast("Не удалось перейти к сообщению"); }
     S.ld = false; paintChat(false); m = find(); fresh = true;
   }
   if (m) flashMsg(m.id, fresh);
@@ -1450,20 +1617,35 @@ function flashMsg(id, now) {
   n.scrollIntoView({ block: "center", behavior: now ? "auto" : "smooth" });
   n.classList.remove("flash"); n.offsetWidth; n.classList.add("flash"); hap("light"); setTimeout(() => n.classList.remove("flash"), 2000);
 }
+function compactCount(n) {
+  return n==null?"·":n>=10000?new Intl.NumberFormat("ru",{notation:"compact",maximumFractionDigits:1}).format(n):fmt(n);
+}
+function refreshChatHead(){
+  const sub=$("#chat .ch-t .mu"), cc=S.cc||{}, user=S.pp?.peer?.username;
+  if(sub)sub.textContent=(S.owner?"архив "+(S.arName||S.owner)+" · ":user?"@"+user+" · ":"")+(cc.all==null?"архив":fmt(cc.all)+" сообщ.");
+  for(const btn of $$("#chat .tabs [data-k]")){
+    const k=btn.dataset.k;
+    btn.querySelector("b").textContent=compactCount(cc[k]);
+    btn.classList.toggle("hot",k==="deleted"&&cc[k]>0);
+  }
+}
 async function openChat(id, n) {
+  clearTimeout(window.__mt);const request=++S.rq;
   const row = (S.chats || []).find(c => String(c.chat_id) === String(id));
   S.selm = false; S.sel = new Set();
   S.stick = true; S.chat = { id, n }; S.msgs = []; S.more = false; S.moreNew = false; S.mf = "all"; S.mq = ""; S.sq = false; S.ld = true; S.anim = true;
   S.cc = row ? { all: row.cnt, deleted: row.deleted_cnt } : {}; S.pp = null;
-  api("chat_info", { chat_id: +id, ...(S.owner ? { owner_id: S.owner } : {}) }).then(r => { if (S.chat && String(S.chat.id) === String(id)) { S.pp = r; paintChat(false); } }).catch(() => {});
+  const currentChat=S.chat;
+  api("chat_info", { chat_id: +id, ...(S.owner ? { owner_id: S.owner } : {}) }).then(r => { if(S.chat===currentChat){S.pp=r;refreshChatHead()} }).catch(() => {});
   const el = $("#chat"); el.innerHTML = chatHtml(); el.classList.add("open");
   try { tg.BackButton.show(); } catch (e) {}
   api("chat_counts", { chat_id: +id, ...(S.owner ? { owner_id: S.owner } : {}) }).then(r => {
-    if (!S.chat || String(S.chat.id) !== String(id)) return;
+    if(S.chat!==currentChat)return;
     for (const k of ["all", "deleted", "edited", "media"]) if (r && r[k] != null) S.cc[k] = r[k];
-    paintChat(false);
+    refreshChatHead();
   }).catch(() => {});
-  try { await loadMsgs(); } catch (e) { toast("Не удалось загрузить переписку"); }
+  try { await loadMsgs(); } catch (e) { if(request===S.rq)toast("Не удалось загрузить переписку"); }
+  if(request!==S.rq)return;
   S.ld = false; paintChat(true);
 }
 // во время прокрутки замораживаем декоративные анимации, после остановки возвращаем
@@ -1496,26 +1678,49 @@ function dayFloat() { // дата, как в Telegram: появляется пр
   const ro = new ResizeObserver(es => {
     const cb = $("#cb"); let d = 0;
     if (cb && !S.stick) { const top = cb.getBoundingClientRect().top;
-      for (const en of es) { const h = en.contentRect.height, old = H.get(en.target); if (old != null && old !== h && en.target.getBoundingClientRect().top <= top) d += h - old; } }
+      for (const en of es) { const h = en.contentRect.height, old = H.get(en.target); if (old != null && old !== h && en.target.isConnected && en.target.getBoundingClientRect().bottom <= top + Math.max(0,h-old)) d += h - old; } }
     for (const en of es) H.set(en.target, en.contentRect.height);
     if (d && cb) progScroll(cb, cb.scrollTop + d);
   });
-  window.__roObs = () => { $$("#cb .am, #cb .vt").forEach(n => ro.observe(n)); }; }
+  window.__roObs = () => { ro.disconnect(); $$("#cb .mr").forEach(n => ro.observe(n)); }; }
 function paintChat(bottom) {
   const el = $("#chat"), keep = $("#mq") && document.activeElement === $("#mq");
-  const cb = $("#cb"), h = cb ? cb.scrollHeight - cb.scrollTop : 0;
-  el.innerHTML = chatHtml();
-  const nb = $("#cb"); if (nb) progScroll(nb, bottom ? nb.scrollHeight : nb.scrollHeight - h); S.stick = !!bottom; if (window.__roObs) window.__roObs();
+  const caret=keep?[$("#mq").selectionStart,$("#mq").selectionEnd]:[0,0];
+  const cb=$("#cb"),anchor=cb?.getBoundingClientRect().top||0;
+  const active=!bottom && cb && [...cb.querySelectorAll(".mr[data-mid]")].find(n=>n.getBoundingClientRect().bottom>anchor);
+  const delta=active?active.getBoundingClientRect().top-anchor:0;
+  const y=cb?.scrollTop||0;
+  const next=chatHtml();stopPlayers();
+  el.innerHTML=next;
+  const nb=$("#cb");
+  if(nb){
+    const row=active&&nb.querySelector(`.mr[data-mid="${active.dataset.mid}"]`);
+    progScroll(nb,bottom?nb.scrollHeight:row?row.getBoundingClientRect().top-nb.getBoundingClientRect().top-delta:y);
+    stickUpd();
+  }
+  window.__roObs?.();
   observeMedia(); observeVoice(); rqThumbs(); fabUpd(); if (!S.ld) S.anim = false;
-  if (keep) { const i = $("#mq"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+  if(keep&&$("#mq")){const i=$("#mq");i.focus({preventScroll:true});i.setSelectionRange(caret[0],caret[1])}
 }
-function closeChat() { ctxClose(); lbClose(); S.selm = false; S.sel = new Set(); S.chat = null; mio && mio.disconnect(); vio && vio.disconnect(); $("#chat").classList.remove("open"); try { tg.BackButton.hide(); } catch (e) {} }
+function stopPlayers(){for(const n of $$("#cb .am")){n._player?.destroy();n.querySelectorAll("video,audio").forEach(v=>v.pause())}}
+function releaseMedia(key){
+  const job=MC.get(key); MC.delete(key);
+  if(job)job.then(x=>URL.revokeObjectURL(x.url)).catch(()=>{});
+}
+function clearChatMedia(){
+  stopPlayers();VQ.length=0;
+  for(const key of MC.keys())releaseMedia(key);
+  for(const k of Object.keys(VT))delete VT[k];
+}
+function closeChat() { ++S.rq;clearTimeout(window.__mt);ctxClose(); lbClose();clearChatMedia();
+  S.msgs=[];
+  setTimeout(()=>{if(!S.chat){$("#chat").replaceChildren();window.__roObs?.()}},400); S.selm = false; S.sel = new Set(); S.chat = null; mio && mio.disconnect(); vio && vio.disconnect(); $("#chat").classList.remove("open"); try { tg.BackButton.hide(); } catch (e) {} }
 
 /* ═══ медиа: очередь загрузок, кэш, плееры, автоматическая расшифровка ═══ */
 const MEDIA = new Set(["photo", "video_note", "video", "animation", "sticker", "voice", "audio"]);
 const VTYPES = new Set(["voice", "audio", "video_note", "video", "animation"]);
 const vtBox = (id, t) => `<div class="vtt">${t === "animation" ? '<b class="vtk">GIF · </b>' : ""}${esc(VT[id])}</div>`;
-const VT = load("vt") || {};   // готовые расшифровки живут и между запусками: повторное открытие чата показывает текст сразу
+const VT = Object.create(null); // Кеш сеанса, сохранённый текст поступает с авторизованной страницей.
 let vtSave = 0;
 const vtPersist = () => { clearTimeout(vtSave); vtSave = setTimeout(() => { const k = Object.keys(VT); if (k.length > 400) k.slice(0, k.length - 400).forEach(x => delete VT[x]); save("vt", VT); }, 600); };
 const EXT = { photo: "jpg", video_note: "mp4", video: "mp4", animation: "mp4", voice: "ogg", audio: "mp3", sticker: "webp" };
@@ -1539,7 +1744,10 @@ function mediaHtml(m) {
   else if (m.type === "document" || MEDIA.has(m.type)) {
     const bigC = big && ["photo", "video", "video_note", "animation", "document"].includes(m.type);
     const lazy = !bigC && f.th && f.s > 4194304 && (m.type === "video" || dk === "video");
-    h += `<div class="am${m.type === "sticker" ? " stkr" : ""}" data-id="${m.id}" data-t="${m.type}"${bigC ? ' data-big="1"' : ""}${lazy ? ' data-lazy="1"' : ""}>${skel(m)}</div>`;
+    const frame=f.w>0 && f.h>0 && !["sticker","video_note","voice","audio"].includes(m.type);
+    const ratio=frame?Math.max(.25,Math.min(4,Number(f.w)/Number(f.h))):1;
+    const size=frame?` style="--mw:${Math.round(Math.min(280,350*ratio))}px;--ratio:${ratio}"`:"";
+    h += `<div${size} class="am${frame?" video-frame":""}${m.type === "sticker" ? " stkr" : ""}" data-id="${m.id}" data-t="${m.type}"${bigC ? ' data-big="1"' : ""}${lazy ? ' data-lazy="1"' : ""}>${skel(m)}</div>`;
   }
   if (VTYPES.has(m.type)) h += `<div class="vt" data-id="${m.id}">${VT[m.id] !== undefined ? vtBox(m.id, m.type) : `<span class="mu sm">${m.type === "animation" ? "Расшифровываю GIF…" : "Расшифровываю…"}</span>`}</div>`;
   return h;
@@ -1547,13 +1755,13 @@ function mediaHtml(m) {
 let mio, vio;
 function observeMedia() {
   mio && mio.disconnect();
-  const els = $$(".am"); if (!els.length) return;
+  const els = $$("#cb .am"); if (!els.length) return;
   mio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { mio.unobserve(e.target); loadMedia(e.target); } }), { root: $("#cb"), rootMargin: "700px" });
   els.forEach(n => mio.observe(n));
 }
 function observeVoice() {
   vio && vio.disconnect();
-  const els = $$(".vt").filter(n => !n.querySelector(".vtt")); if (!els.length) return;
+  const els = $$("#cb .vt").filter(n => !n.querySelector(".vtt")); if (!els.length) return;
   // начинаем заранее (за ~2 экрана) и по несколько штук сразу; самые свежие и только что показанные идут первыми
   vio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { vio.unobserve(e.target); vEnqueue(e.target); } }), { root: $("#cb"), rootMargin: "1500px" });
   els.forEach(n => vio.observe(n));
@@ -1602,7 +1810,7 @@ function getMedia(id, t, thumb) {
           if (!r.ok) { const j = await r.json().catch(() => ({})); const e = new Error(j.error || r.status); e.fatal = [404, 413].includes(r.status); e.status = r.status; throw e; }
           const blob = await r.blob();
           return { blob, kind: r.headers.get("x-kind") || (blob.type.startsWith("video") ? "video" : blob.type.startsWith("audio") ? "audio" : "image"), url: URL.createObjectURL(blob) };
-        } catch (e) { last = e; if (e.fatal) break; await sleep(700 * (i + 1)); }
+        } catch (e) { last = e; if (e.fatal || [401,403,429].includes(e.status)) break; await sleep(700 * (i + 1)); }
       }
       throw last;
     } finally { mFree(slot); }
@@ -1621,10 +1829,10 @@ const saveBar = (id, local) => `<div class="mt"><button class="mb" data-a="msave
 const retryBtn = (n, t) => `<button class="rt" data-a="amedia" data-id="${n.dataset.id}">${t}</button>`;
 async function loadBig(n) { // файл больше 20 МБ: бот его скачать не может, показываем плитку с обложкой, по тапу Telegram пришлёт оригинал
   const id = +n.dataset.id, t = n.dataset.t, m = S.msgs.find(x => x.id === id) || {}, f = m.fm || {};
-  let th = ""; try { th = (await getMedia(id, t, true)).url; } catch (e) { /* без обложки */ }
+  let th = ""; try { if(f.th) th = (await getMedia(id, t, true)).url; } catch (e) { /* без обложки */ }
   if (!n.isConnected) return;
   const label = [f.s ? fmtSz(f.s) : "", f.d ? fmtDur(f.d) : ""].filter(Boolean).join(" · ");
-  n.innerHTML = `<div class="pl" data-a="msave" data-id="${id}"${f.w && f.h ? ` style="aspect-ratio:${f.w}/${f.h};max-height:340px"` : ""}>${th ? `<img alt="" src="${th}">` : ""}<div class="pb"><i>${["photo"].includes(t) ? "⤓" : "▶"}</i></div><span class="pt">${label || "Большой файл"}</span></div>`;
+  n.innerHTML = `<div class="pl" data-a="msave" data-id="${id}"${f.w && f.h ? ` style="aspect-ratio:${+f.w}/${+f.h};max-height:340px"` : ""}>${th ? `<img alt="" src="${th}">` : ""}<div class="pb"><i>${["photo"].includes(t) ? "⤓" : "▶"}</i></div><span class="pt">${label || "Большой файл"}</span></div>`;
 }
 async function loadMedia(n) {
   const id = +n.dataset.id, t = n.dataset.t;
@@ -1665,7 +1873,7 @@ async function loadMedia(n) {
     if (kind === "tgs") {
       n.innerHTML = '<div class="tgs"></div>';
       const data = JSON.parse(await gunzip(blob)), L = await lottie();
-      L.loadAnimation({ container: n.querySelector(".tgs"), renderer: "svg", loop: true, autoplay: true, animationData: data });
+      if(!n.isConnected)return; n._player=L.loadAnimation({ container: n.querySelector(".tgs"), renderer: "svg", loop: true, autoplay: true, animationData: data });
       return;
     }
     if (kind === "video") {
@@ -1677,7 +1885,7 @@ async function loadMedia(n) {
       const v = n.querySelector("video");
       v.onerror = () => { v.outerHTML = '<span class="mu sm">Это устройство не воспроизводит такой формат. Нажми «Сохранить» и открой в Telegram.</span>'; };
       if (vn) v.onclick = () => { if (v.muted) { v.muted = false; v.currentTime = 0; v.play().catch(() => {}); } else v.muted = true; };
-      v.play && v.play().catch(() => {});
+      if(loop||vn)v.play?.().catch(()=>{});
       if (!vn && t !== "sticker") { n.style.position = "relative"; n.insertAdjacentHTML("afterbegin", `<button class="xp" data-a="lbopen" data-id="${id}" aria-label="На весь экран">${ic("expand")}</button>`); if (loop) v.onclick = () => lbOpen(id); }
       return;
     }
@@ -1910,7 +2118,7 @@ async function checkSheet() {
   hap(r.score >= 45 ? "heavy" : "light");
 }
 /* ═══ окна ═══ */
-function sheet(html) { $("#sheet").innerHTML = html; $("#sheet").classList.add("on"); $("#scrim").classList.add("on"); }
+function sheet(html) { $("#sheet").innerHTML = html;$("#sheet").scrollTop=0; $("#sheet").classList.add("on"); $("#scrim").classList.add("on"); }
 function unsheet() { $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); }
 
 /* ═══ данные ═══ */
@@ -1924,32 +2132,33 @@ async function refreshMe() {
 async function loadChats() {
   if (S.owner) return;
   S.cerr = false;
-  try { const r = await api("chats"); S.chats = r.chats || []; S.capprox = !!r.approx; save("chats", S.chats); } catch (e) { S.cerr = true; if (!S.chats) S.chats = []; }
-  if (S.tab === "chats" && !S.admin) { render(); }
+  try { const r = await api("chats"); if(S.owner)return; S.chats = r.chats || []; S.capprox = !!r.approx; save("chats", S.chats); } catch (e) { S.cerr = true; if (!S.chats) S.chats = []; }
+  if (S.tab === "chats" && !S.admin && !S.owner) { render(); }
 }
 let rt = 0;
 function retry() {
   if (!S.me) { $("#app").innerHTML = `<div class="top"><h1>ZetGram</h1></div>${sk(3)}<div class="empty">Подключаемся…</div>`; }
-  setTimeout(async () => { try { await refreshMe(); loadChats(); } catch (e) { if (++rt < 10) retry(); else $("#app").innerHTML = `<div class="empty"><b>Нет связи с сервером</b><br><button class="btn" style="margin-top:16px" onclick="location.reload()">Повторить</button></div>`; } }, 2500);
+  setTimeout(async () => { try { await refreshMe(); loadChats(); } catch (e) { if (++rt < 10) retry(); else $("#app").innerHTML = `<div class="empty"><b>Нет связи с сервером</b><br><button class="btn" style="margin-top:16px" data-a="retryapp">Повторить</button></div>`; } }, 2500);
 }
 
 /* ═══ действия ═══ */
 const adminErr = (e, f) => { const m = String(e && e.message || e); return /reauth/.test(m) ? "Закрой и снова открой Mini App: для очистки нужен свежий вход" : /rate_limited/.test(m) ? "Слишком часто, подожди немного" : f; };
 const A = {
+  retryapp:()=>location.reload(),
   tab: d => {
  S.tab = d.k; render(); hap("light"); if (d.k === "chats" && !S.chats) loadChats(); if (d.k === "prof") { loadStory(); loadRef(); } if (d.k === "cases") loadCases(); $("#app").scrollTop = 0; },
   cf: d => { S.cf = d.k; render(); },
   open: d => { hap(); openChat(d.id, d.n); },
   close: closeChat,
-  older: async () => { try { await loadMsgs(true); paintChat(false); } catch (e) { toast("Не удалось загрузить"); } },
+  older: async () => { try { if(await loadMsgs(true)) paintChat(false); } catch (e) { toast("Не удалось загрузить"); } },
   mf: async d => {
     if (S.mf === d.k && !S.ld && !d.force) return;
-    S.mf = d.k; S.ld = true; S.anim = true; hap("light"); const t = ++S.rq; paintChat(true);
+    clearTimeout(window.__mt);S.mf = d.k; S.ld = true;S.msgs=[]; S.anim = true; hap("light"); const t = ++S.rq; paintChat(true);
     try { await loadMsgs(); } catch (e) { toast("Не удалось загрузить"); }
     if (t !== S.rq) return; S.ld = false; paintChat(true);
   },
   sq: () => { S.sq = !S.sq; if (!S.sq && S.mq) { S.mq = ""; A.mf({ k: S.mf, force: 1 }); return; } paintChat(false); if (S.sq) { const i = $("#mq"); if (i) i.focus(); } },
-  amedia: (d, el) => { const n = el.closest(".am"); MC.delete(+d.id); n.innerHTML = '<div class="sk" style="height:120px"></div>'; loadMedia(n); },
+  amedia: (d, el) => { const n = el.closest(".am"); releaseMedia(+d.id); n.innerHTML = '<div class="sk" style="height:120px"></div>'; loadMedia(n); },
   msave: async (d, el) => {
     if (DEMO) return toast("В демо-режиме сохранение недоступно");
     el.disabled = true; hap();
@@ -2029,7 +2238,7 @@ const A = {
   cxsel: () => { const id = CX.id; ctxClose(); S.selm = true; S.sel = new Set([id]); selUI(); const n = $(`#cb .mr[data-mid="${id}"]`); n && n.classList.add("pick"); selCount(); },
   cxdel: () => { const id = CX.id; ctxClose(); S.sel = new Set([id]); setTimeout(() => A.delq(), 160); },
   tobot: () => { if (S.moreNew) return A.mf({ k: S.mf, force: 1 }); const cb = $("#cb"); cb && cb.scrollTo({ top: cb.scrollHeight, behavior: "smooth" }); hap("light"); },
-  newer: async () => { try { await loadMsgs("newer"); paintChat(false); } catch (e) { toast("Не удалось загрузить"); } },
+  newer: async () => { try { if(await loadMsgs("newer")) paintChat(false); } catch (e) { toast("Не удалось загрузить"); } },
   rqgo: d => jump({ mid: +d.mid }),
   lbopen: d => lbOpen(+d.id),
   lbclose: () => lbClose(),
@@ -2044,13 +2253,19 @@ const A = {
   },
   del: async () => {
     const ids = [...S.sel]; unsheet(); if (!ids.length || !S.chat) return;
-    const cid = S.chat.id;
+    const cid = S.chat.id, session=S.chat;
     try {
-      const r = await api("msg_delete", { ids }, 20000);
+      const confirmed=[];
+      for(let pos=0;pos<ids.length;pos+=200){
+        const result=await api("msg_delete",{ids:ids.slice(pos,pos+200)},20000);
+        confirmed.push(...(result.ids||[]));
+      }
+      if(session!==S.chat)return;
+      const r={ids:confirmed};
       if (!S.chat || S.chat.id !== cid) return;
       const gone = new Set((r.ids || ids).map(Number)), rm = S.msgs.filter(m => gone.has(m.id));
       gone.forEach(id => { const n = $(`#cb .mr[data-mid="${id}"]`); if (n) { n.style.maxHeight = n.offsetHeight + "px"; n.offsetHeight; n.classList.add("gone"); } });
-      hap("medium"); await sleep(260);
+      hap("medium"); await sleep(260);if(S.chat!==session)return;
       S.msgs = S.msgs.filter(m => !gone.has(m.id));
       if (S.cc) {
         S.cc.all = Math.max(0, (S.cc.all || 0) - rm.length);
@@ -2058,7 +2273,7 @@ const A = {
         S.cc.edited = Math.max(0, (S.cc.edited || 0) - rm.filter(m => (m.edits || []).length).length);
         S.cc.media = Math.max(0, (S.cc.media || 0) - rm.filter(m => m.type !== "text").length);
       }
-      gone.forEach(id => delete VT[id]); vtPersist();
+      gone.forEach(id=>{delete VT[id];releaseMedia(id);releaseMedia(id+"t")}); vtPersist();
       delete PI[cid]; S.selm = false; S.sel = new Set(); paintChat(false);
       toast(`Удалено: ${gone.size}`);
       loadChats(); refreshMe();
@@ -2068,9 +2283,9 @@ const A = {
   cpy: d => { try { navigator.clipboard.writeText(d.v); } catch (e) {} toast("Скопировано"); hap(); },
   wr: d => openUser(d.id, d.u),
   csw: async (d, el) => { const on = !el.classList.contains("on"); el.classList.toggle("on", on); hap(); if (PI[S.chat.id] && PI[S.chat.id].flags) PI[S.chat.id].flags[d.k] = on; try { await api("chat_set", { chat_id: +S.chat.id, [d.k]: on }); } catch (e) { el.classList.toggle("on", !on); toast("Не сохранилось"); } },
-  reload: () => { S.chats = null; S.cerr = false; render(); loadChats(); },
+  reload: () => { if(S.owner)return A.owner({id:S.owner});S.chats = null; S.cerr = false; render(); loadChats(); },
   uprof: d => userProfile(+d.id, d.n, d.u),
-  owner: async d => { unsheet(); S.tab = "chats"; S.admin = false; S.owner = +d.id; S.chats = null; render(); try { const r = await api("admin_chats", { owner_id: S.owner }); S.chats = r.chats || []; } catch (e) { S.chats = []; } render(); },
+  owner: async d => { unsheet(); S.tab = "chats"; S.admin = false; S.owner = +d.id; S.cerr=false;S.chats = null; render(); try { const r = await api("admin_chats", { owner_id: S.owner });if(S.owner!==+d.id)return; S.chats = r.chats || []; } catch (e) { if(S.owner!==+d.id)return;S.cerr=true;S.chats = []; } render(); },
   ownback: () => { if (S.arDeep) { try { tg.close(); } catch (e) {} if (DEMO) { S.arDeep = false; document.body.classList.remove("ar-only"); } } S.owner = null; S.chats = load("chats"); S.tab = "prof"; render(); },
   tog: async d => { const u = S.me.user; u[d.k] = !u[d.k]; render(); hap(); try { await api("settings", { [d.k]: u[d.k] }); save("me", S.me); } catch (e) { u[d.k] = !u[d.k]; render(); toast("Настройка не сохранилась"); } },
   theme: d => { localStorage.setItem("zg:theme", d.k); applyTheme(); render(); hap(); },
@@ -2079,7 +2294,7 @@ const A = {
   admchatgo: async () => { const c = S.chat; if (!c || !S.owner) return; unsheet(); try { const r = await api("chat_wipe", { owner_id: S.owner, chat_id: +c.id }, 45000); S.chats = (S.chats || []).filter(x => String(x.chat_id) !== String(c.id)); closeChat(); render(); toast("Чат очищен" + (r && r.deleted != null ? " · удалено " + r.deleted : "")); hap("medium"); } catch (e) { toast(adminErr(e, "Не удалось очистить чат")); } },
   admall: () => { hap(); if (!S.owner) return; sheet(`<h2>Очистить весь архив?</h2><p class="mu">У пользователя <b>${esc(S.arName || "ID " + S.owner)}</b> будут удалены все чаты и сообщения вместе с сериями. Подписка и настройки останутся. Восстановить нельзя.</p><button class="btn bad" data-a="admall2">Продолжить</button><button class="btn sec" data-a="unsheet">Отмена</button>`); },
   admall2: () => { if (!S.owner) return; hap("medium"); sheet(`<h2>Точно удалить всё?</h2><p class="mu">Последнее подтверждение. После этого в архиве <b>${esc(S.arName || "ID " + S.owner)}</b> не останется ничего.</p><button class="btn bad" data-a="admall3">${ic("trash", 18)}Да, очистить архив</button><button class="btn sec" data-a="unsheet">Отмена</button>`); },
-  admall3: async () => { if (!S.owner) return; unsheet(); try { const r = await api("admin_wipe_archive", { owner_id: S.owner }, 90000); S.chats = []; S.cerr = false; closeChat(); render(); toast("Архив очищен" + (r && r.deleted != null ? " · удалено " + r.deleted : "")); hap("medium"); } catch (e) { toast(adminErr(e, "Не удалось очистить архив")); } },
+  admall3: async () => { if (!S.owner) return; unsheet(); try { const r = await api("admin_wipe_archive", { owner_id: S.owner,confirm:`wipe:${S.owner}` }, 90000); S.chats = []; S.cerr = false; closeChat(); render(); toast("Архив очищен" + (r && r.deleted != null ? " · удалено " + r.deleted : "")); hap("medium"); } catch (e) { toast(adminErr(e, "Не удалось очистить архив")); } },
   docdl: async (d, el) => {
     const id = +d.id, m = S.msgs.find(x => x.id === id), f = (m && m.fm) || {};
     if (DEMO) return toast("В демо-режиме скачивание недоступно");
@@ -2118,14 +2333,14 @@ const A = {
     if (tg && typeof tg.openLink === "function") tg.openLink(u.href); else window.open(u.href, "_blank", "noopener");
   },
   a2hsoff: () => { A2.off = true; try { localStorage.setItem("zg_a2hs_off", "1"); } catch (e) { /* без localStorage */ } render(); },
-  wipeq: () => sheet(`<h2>Удалить все данные?</h2><p class="mu">Архив сообщений и настройки будут стёрты без возможности восстановления.</p><button class="btn bad" data-a="wipe">Удалить</button><button class="btn sec" data-a="unsheet">Отмена</button>`),
+  wipeq: () => sheet(`<h2>Удалить все данные?</h2><p class="mu">Будут удалены архив сообщений, серии, история ИИ и ожидающие ответы. Подписка и подключения сохранятся.</p><button class="btn bad" data-a="wipe">Удалить</button><button class="btn sec" data-a="unsheet">Отмена</button>`),
   unsheet,
-  wipe: async () => { unsheet(); try { await api("wipe"); S.chats = []; localStorage.removeItem("zg:chats"); toast("Данные удалены"); refreshMe(); } catch (e) { toast("Не удалось удалить"); } },
+  wipe: async () => { unsheet(); try { await api("wipe"); S.chats = []; clearChatMedia();toast("Данные удалены"); refreshMe(); } catch (e) { toast("Не удалось удалить"); } },
   copy: d => { try { navigator.clipboard.writeText(d.v); } catch (e) {} toast("ID скопирован"); hap(); },
-  buy: async d => { try { const { link } = await api("invoice", { stars: +d.s }); tg.openInvoice(link, st => { if (st === "paid") { hap("medium"); toast("Premium включён"); setTimeout(refreshMe, 1200); } }); } catch (e) { toast("Не удалось создать счёт"); } },
+  buy: async d => { if(DEMO||!window.Telegram?.WebApp?.openInvoice)return toast("Открой приложение в Telegram");try { const { link } = await api("invoice", { stars: +d.s }); tg.openInvoice(link, st => { if (st === "paid") { hap("medium"); toast("Оплата прошла. Обновляем Premium…"); setTimeout(()=>refreshMe().catch(()=>{}), 1800); } }); } catch (e) { toast("Не удалось создать счёт"); } },
   trial: async () => { try { await api("trial"); toast("Пробный период включён"); hap("medium"); refreshMe(); } catch (e) { toast("Пробный период уже использован"); } },
 };
-document.addEventListener("click", e => { const t = e.target.closest("[data-a]"); if (!t) return; const f = A[t.dataset.a]; if (f) f(t.dataset, t); });
+document.addEventListener("click", e => { const t = e.target.closest("[data-a]"); if (!t) return; const f = A[t.dataset.a]; if (Object.prototype.hasOwnProperty.call(A,t.dataset.a) && typeof f==="function") f(t.dataset, t); });
 /* ═══════════════ v7: огонёк-серия · команды · кейсы ═══════════════ */
 Object.assign(P, {
   cmd: '<path d="m5 8 4 4-4 4M12 17h7"/><rect x="2.5" y="3.5" width="19" height="17" rx="3"/>',
@@ -2446,7 +2661,7 @@ function csRays(cv, col) {
   const mp = (x, y) => [((x / 960) + .58) / 2.2 * W, ((.3281 + y / 591 * .6157) + .669) / 1.65 * H];
   const { A, B, C, D } = ZQ, q = [A, B, C, D].map(p => mp(p[0], p[1])), [ox, oy] = mp(481, 196);
   const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const K = 34, t0 = performance.now(); let seed = 5; const R = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const K = navigator.hardwareConcurrency<=4?12:22, t0 = performance.now(); let seed = 5; const R = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
   const bars = Array.from({ length: 80 }, () => ({ x: R(), ph: R() * 6.28, sp: .3 + R() * .9, w: .8 + R() * R() * 4.2, a: .2 + R() * .8 }));
   const glints = Array.from({ length: 9 }, () => ({ x: R(), ph: R() * 6.28, sp: .4 + R() * .6, r: 7 + R() * 16, a: .5 + R() * .5 }));
   (function frame() {
@@ -2478,12 +2693,12 @@ function csRays(cv, col) {
 function csTile(o, d) { const p = (o.tiers.find(t => t.d === d) || { p: 30 }).p, rc = RAR(p)[1]; return `<div class="cso-ti" style="--rc:${rc}"><b>${d > 0 ? d : "—"}</b><span>${d > 0 ? plural(d, ["день", "дня", "дней"]) : "пусто"}</span></div>`; }
 function csFly(art, o) { // иконки призов вылетают из проёма и крутятся по орбите над кейсом (рассчитано на экран телефона)
   const host = document.createElement("div"); host.className = "cso-fly"; art.appendChild(host);
-  const pool = [...new Set(o.tiers.map(t => t.d))], n = 9, items = [];
+  const pool = [...new Set(o.tiers.map(t => t.d))], n = 6, items = [];
   for (let i = 0; i < n; i++) items.push(i === 4 ? o.d : pool[(i * 3 + 1) % pool.length]);
   const aw = Math.min(art.offsetWidth || 340, window.innerWidth), RX = Math.max(96, Math.min(150, aw * .4)), RY = Math.round(RX * .3);
   const els = items.map((d, i) => { const e = document.createElement("div"); e.className = "cso-fi"; e.innerHTML = `<div class="cso-fs">${csTile(o, d)}</div>`; host.appendChild(e); e.firstChild.style.animationDelay = (Math.random() * 500) + "ms"; return e; });
   const back = x => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
-  const OY = -128, SY = 6, t0 = performance.now();
+  const OY = -Math.min(120,aw*.36), SY = 6, t0 = performance.now();
   (function frame(now) {
     if (!host.isConnected) return;
     const t = (now - t0) / 1000, phi = 3.4 * (t - (1 - Math.exp(-t * 1.2)) / 1.2); // скорость вращения плавно набирается
@@ -2512,7 +2727,7 @@ function zkArt(id) {
 /* карточный сундук: стоит на платформе (вырезан из референса), свет и искры — отдельными слоями */
 let ZS_T = 0, ZS_FRESH = false;
 function crateArt(id, o) {
-  o = o || {}; const sp = [].map(([x, w, dx], i) => `<i class="zs-sp" style="--x:${x}%;--w:${w}s;--dx:${dx}px;--z:${i % 2 ? 5 : 3.5}px"></i>`).join("");
+  o = o || {}; const sp = [[18,0,-12],[80,-1.7,10],[65,-2.8,-7],[39,-1.1,10]].map(([x, w, dx], i) => `<i class="zs-sp" style="--x:${x}%;--w:${w}s;--dx:${dx}px;--z:${i % 2 ? 5 : 3.5}px"></i>`).join("");
   return `<div class="case-render"><div class="zs" style="--f:${zcFilter(id)}">${o.hi ? '<i class="zs-ry"></i>' : ""}<i class="zs-gl"></i><i class="zs-fl"></i><i class="zs-r"></i><i class="zs-r r2"></i><i class="zs-sh"></i><div class="zs-c${o.fresh ? " in" : ""}"><i class="zs-img"></i><i class="zs-shine"></i></div>${sp}</div></div>`;
 }
 const CS_NAMES = { cheap: "Дешёвка", econ: "Эконом", std: "Стандарт", risk: "Риск", pro: "Профи", elite: "Элита", mag: "Магнат", olig: "Олигарх", free: "Бесплатный", outsider: "Аутсайдер" };
@@ -2525,21 +2740,22 @@ function csFallbackState() { // те же шансы, что на сервере
 const RAR = p => p >= 20 ? ["Обычный", "#aeb6c4"] : p >= 8 ? ["Необычный", "#4aa8ff"] : p >= 3 ? ["Редкий", "#b070ff"] : p >= 1 ? ["Эпический", "#ffc83d"] : ["Легендарный", "#ff5a46"];
 const dTxt = d => d > 0 ? `${d} ${plural(d, ["день", "дня", "дней"])}` : "Пусто";
 const starSvg = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
-const cmode = () => S.cmode || (S.cmode = load("cmode") || "demo");
+const cmode = () => S.cmode || (S.cmode = DEMO?"demo":load("cmode")==="real"?"real":"demo");
 const cases = () => S.cs || csFallbackState();
-function leftTxt(ms) { const d = Math.floor(ms / 864e5), h = Math.floor((ms % 864e5) / 36e5), m = Math.ceil((ms % 36e5) / 6e4); return d ? `${d} д ${h} ч` : h ? `${h} ч ${m} м` : `${m} м`; }
+function leftTxt(ms) { const minutes=Math.ceil(ms/60000), d=Math.floor(minutes/1440),h=Math.floor(minutes%1440/60),m=minutes%60; return d ? `${d} д ${h} ч` : h ? `${h} ч ${m} м` : `${m} м`; }
 function csCard(id, name, lab, cls, sd, top) {
   const [, , g, , rk] = CS_PAL[id], hi = rk >= 3;
   const rks = [0, 1, 2, 3, 4].map(i => `<svg viewBox="0 0 24 24" class="${i < rk ? "" : "off"}"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>`).join("");
-  return `<div class="cs cs-${id} ${cls || ""}" style="--c:${g};--sd:${sd || 0}s" data-a="csinfo" data-id="${id}"><div class="cs-rk">${rks}</div><div class="cs-edition">${esc(CS_PAL[id][3])}</div><div class="cs-a">${crateArt(id, { hi, fresh: ZS_FRESH })}</div><div class="cs-n">${esc(name)}</div>${top ? `<div class="cs-top">макс. приз <b>${top} ${plural(top, ["день", "дня", "дней"])}</b></div>` : ""}${lab}</div>`;
+  return `<div class="cs cs-${id} ${cls || ""}" style="--c:${g};--sd:${sd || 0}s" data-a="csinfo" data-id="${id}"><div class="cs-rk">${rks}</div><button class="cs-edition" data-a="csinfo" data-id="${id}" aria-label="Шансы кейса ${esc(name)}">i</button><div class="cs-a">${crateArt(id, { hi, fresh: ZS_FRESH })}</div><div class="cs-n">${esc(name)}</div>${top ? `<div class="cs-top">до <b>${top} ${plural(top, ["день", "дня", "дней"])}</b></div>` : ""}${lab}</div>`;
 }
 const mxd = t => (t || []).reduce((m, x) => Math.max(m, x.d), 0);
 function vCases() {
   if (!ZS_T) ZS_T = Date.now(); ZS_FRESH = Date.now() - ZS_T < 1700;
   const cs = cases(), demo = cmode() === "demo";
-  const seg = `<div class="seg" style="width:100%;margin-bottom:12px"><button data-a="cmode" data-k="demo" class="${demo ? "on" : ""}">Демо</button><button data-a="cmode" data-k="real" class="${!demo ? "on" : ""}">Реал</button></div>`;
-  const note = demo ? `<div class="csn"><b>Демо-режим.</b> Открывай любые кейсы бесплатно и смотри, что внутри. Призы ненастоящие, Stars не списываются. Здесь везёт чуть чаще, чем в Реале.</div>`
-    : `<div class="csn real"><b>Реал.</b> Платишь Stars, приз настоящий: дни Premium добавляются сразу. Шансы каждого кейса видны внутри.</div>`;
+  const seg = `<div class="seg" style="width:100%;margin-bottom:12px"><button data-a="cmode" data-k="demo" class="${demo ? "on" : ""}">Демо</button><button data-a="cmode" data-k="real" class="${!demo ? "on" : ""}">За Stars</button></div>`;
+  const note = demo ? `<div class="csn"><b>Демо.</b> Шансы те же. Stars не списываются, дни Premium не начисляются.</div>`
+    : `<div class="csn real"><b>За Stars.</b> Нажми на кейс, чтобы увидеть все призы и шансы до оплаты.</div>`;
+  if(!demo && cs.fb)return `<div class="top"><h1>Кейсы</h1></div>${seg}<div class="card empty"><b>${DEMO?"Открой ZetGram в Telegram":"Не удалось получить цены и шансы"}</b>${DEMO?"Здесь можно открыть любой кейс в демо.":"<button class=btn data-a=caseReload>Повторить</button>"}</div>`;
   const fr = cs.free, ou = cs.outsider, fails = Math.min(ou.fails, ou.need);
   const freeBtn = demo ? `<button class="cs-b" data-a="csopen" data-id="free" style="color:var(--c)">Демо</button>` : fr.ready ? `<button class="cs-b" data-a="csopen" data-id="free">Открыть</button>` : `<button class="cs-b mu" data-a="csinfo" data-id="free">через ${leftTxt(fr.left)}</button>`;
   const outReady = demo || fails >= ou.need;
@@ -2548,8 +2764,8 @@ function vCases() {
   <div class="csh">${ic("gift")}Бесплатные</div>
   <div class="csg">${csCard("outsider", "Аутсайдер", outBtn, outReady ? "" : "lock", 0, mxd(ou.tiers))}${csCard("free", "Бесплатный", freeBtn, "", 1.2, mxd(fr.tiers))}</div>
   <div class="csh">${ic("star")}Платные</div>
-  <div class="csg">${cs.cases.map((c, i) => csCard(c.id, c.name, `<button class="cs-b" data-a="${demo ? "csopen" : "csbuy"}" data-id="${c.id}">${demo ? `Демо <span class="mu sm" style="font-weight:600">${c.stars}</span>${starSvg}` : `${c.stars}${starSvg}`}</button>`, "", (i % 4) * 0.9, mxd(c.tiers))).join("")}</div>
-  <div class="mu sm" style="margin:18px 6px 0;text-align:center">Приз кейса — дни Premium. Хороший приз выпадает примерно каждому третьему, остальным достаются дни поменьше.</div>`;
+  <div class="csg paid-grid">${cs.cases.map((c, i) => csCard(c.id, c.name, `<button class="cs-b" data-a="${demo ? "csopen" : "csinfo"}" data-id="${c.id}">${demo ? `Демо <span class="mu sm" style="font-weight:600">${c.stars}</span>${starSvg}` : `${c.stars}${starSvg}`}</button>`, "", (i % 4) * 0.9, mxd(c.tiers))).join("")}</div>
+  <div class="mu sm" style="margin:18px 6px 0;text-align:center">Дни Premium добавляются к действующей подписке. Бесплатный кейс может оказаться пустым.</div>`;
 }
 const stkOrNone = () => { const t = topStk(); return t ? `<span class="stkc">${flame(20, { sparks: 2 })}${t.cur}</span>` : ""; };
 function csDef(id) {
@@ -2561,17 +2777,17 @@ function csDef(id) {
 function csInfo(id) {
   const c = csDef(id); if (!c) return;
   const demo = cmode() === "demo", cs = cases();
-  const rows = c.tiers.slice().sort((a, b) => b.d - a.d).map(t => { const [rn, rc] = RAR(t.p); return `<div class="cs-pr" style="--rc:${rc}"><div class="cs-pd">${t.d > 0 ? dTxt(t.d) : "Пусто"}</div><div class="cs-pg"><b>${rn}</b><i style="--w:${Math.max(3, Math.min(100, t.p * 2.2))}%"></i></div><div class="cs-pp">${t.p}%</div></div>`; }).join("");
+  const rows = c.tiers.slice().sort((a, b) => b.d - a.d).map(t => { const [rn, rc] = RAR(t.p); return `<div class="cs-pr" style="--rc:${rc}"><div class="cs-pd">${t.d > 0 ? dTxt(t.d) : "Пусто"}</div><div class="cs-pg"><b>${rn}</b><i style="--w:${t.p}%"></i></div><div class="cs-pp">${t.p}%</div></div>`; }).join("");
   let btn;
   if (id === "free") btn = demo ? `<button class="btn" data-a="csopen" data-id="free">Попробовать (демо)</button>` : cs.free.ready ? `<button class="btn" data-a="csopen" data-id="free">Открыть бесплатно</button>` : `<button class="btn sec" disabled style="opacity:.6">Следующий через ${leftTxt(cs.free.left)}</button>`;
   else if (id === "outsider") btn = demo ? `<button class="btn" data-a="csopen" data-id="outsider">Попробовать (демо)</button>` : cs.outsider.fails >= cs.outsider.need ? `<button class="btn" data-a="csopen" data-id="outsider">Открыть бесплатно</button>` : `<button class="btn sec" disabled style="opacity:.6">Неудач подряд: ${cs.outsider.fails} из ${cs.outsider.need}</button>`;
   else btn = demo ? `<button class="btn" data-a="csopen" data-id="${id}">Попробовать бесплатно (демо)</button>` : `<button class="btn" data-a="csbuy" data-id="${id}">Открыть за ${c.stars} ⭐</button>`;
-  const sub = id === "outsider" ? "Открывается после 5 неудачных кейсов подряд. Приз всегда есть." : id === "free" ? "Раз в 5 дней, бесплатно." : demo ? `Цена в реальном режиме: ${c.stars} ⭐` : `${c.stars} ⭐ · приз начисляется сразу`;
+  const sub = id === "outsider" ? "Открывается после 5 неудачных кейсов подряд. Приз всегда есть." : id === "free" ? "Раз в 24 часа, бесплатно." : demo ? `Цена в реальном режиме: ${c.stars} ⭐` : `${c.stars} ⭐ · приз начисляется сразу`;
   sheet(`<div class="cs-hd"><div class="cs-a" style="--c:${CS_PAL[id][2]}">${crateArt(id)}</div><div style="min-width:0"><b style="font-size:22px;display:block">${esc(c.name)}</b><span class="mu sm">${esc(sub)}</span></div></div>
   <div class="lb" style="margin:14px 2px 2px">Что внутри</div>${rows}${btn}<button class="btn sec" data-a="unsheet">Закрыть</button>`);
 }
 function csPickTier(tiers) { const s = tiers.reduce((a, t) => a + t.p, 0); let x = Math.random() * s; for (const t of tiers) if ((x -= t.p) < 0) return t; return tiers[tiers.length - 1]; }
-function csClose() { const o = $("#cso"); o.classList.remove("on"); o.innerHTML = ""; }
+
 function confetti(col) {
   const o = $("#cso"); if (!o) return;
   const cols = [col, "#ffd23a", "#ff5a46", "#5fe0ff", "#fff"];
@@ -2587,100 +2803,187 @@ function csBurst(host, cols, n = 34, o) {
     host.appendChild(e); setTimeout(() => e.remove(), 1900);
   }
 }
-async function csPlay(o) { // o: {id, name, tiers, d, demo, until}
-  const ov = $("#cso"), c = CS_PAL[o.id][2], tag = o.demo ? '<div class="cso-tag">ДЕМО</div>' : "";
-  ov.classList.add("on"); ov.style.setProperty("--c", c);
-  ov.innerHTML = `<div class="cso-fl" id="csfl"></div><div class="cso-in" id="csin" style="--c:${c}"><i class="cso-bg" id="csbg"></i>${tag}<div class="cso-art drop" id="csart" style="--c:${c}"><div class="rings" id="csrg"></div>${zkArt(o.id)}</div><div class="cso-t">Открываем «${esc(o.name)}»</div><div class="cso-s" id="css">${o.demo ? "Тренировка: приз ненастоящий" : "Замки трещат…"}</div></div>`;
-  zkInterior(document.querySelector("#csart .zk-in"));
-  const art = $("#csart"), fl = $("#csfl"), inn = $("#csin"), setIn = h => { inn.innerHTML = h; };
-  hap("light"); await sleepMs(780); art.classList.remove("drop"); art.classList.add("land"); inn.classList.add("shake"); setTimeout(() => inn.classList.remove("shake"), 420); hap("heavy"); await sleepMs(850);
-  art.classList.add("s1"); hap("medium");
-  await sleepMs(900);
-  art.classList.remove("s1"); art.classList.add("s2"); $("#csbg").classList.add("on");
-   $("#css").textContent = "Сейчас откроется…";
-  for (let i = 0; i < 8; i++) setTimeout(() => hap(i > 5 ? "heavy" : "medium"), i * 140);
-  await sleepMs(950);
-  art.classList.remove("s2"); art.classList.add("go"); fl.classList.add("on"); csRays(art.querySelector(".zk-cv"), c); hap("heavy");
-  await sleepMs(650);
-  const fly = csFly(art, o); hap("medium");
-  await sleepMs(2700);
-  fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: "forwards" }); await sleepMs(240);
-
-  const N = 54, WIN = 46, tiles = [], top = o.tiers.reduce((m, t) => t.d > m.d ? t : m, o.tiers[0]);
-  for (let i = 0; i < N; i++) tiles.push(i === WIN ? o.d : (i === WIN + 1 || i === WIN - 2) && Math.random() < .5 ? top.d : csPickTier(o.tiers).d);
-  const tileHtml = d => { const p = (o.tiers.find(t => t.d === d) || { p: 30 }).p, rc = RAR(p)[1]; return `<div class="cso-ti" style="--rc:${rc}"><b>${d > 0 ? d : "—"}</b><span>${d > 0 ? plural(d, ["день", "дня", "дней"]) : "пусто"}</span></div>`; };
-  setIn(`<i class="cso-bg on" id="csbg"></i>${tag}<div class="cso-t">«${esc(o.name)}»</div><div class="cso-rl rise"><div class="cso-pt"></div><div class="cso-st" id="cst">${tiles.map(tileHtml).join("")}</div></div><div class="cso-s">Что выпадет?</div>`);
-  const st = $("#cst"), rl = $(".cso-rl"), els = [...st.children];
-  /* позиции берём из реальной вёрстки: ширина плитки в стилях 100px, а не 92, поэтому прежний расчёт уводил указатель на соседние плитки */
-  const rel = e => e.offsetParent === st ? e.offsetLeft : e.offsetLeft - st.offsetLeft, ctr = els.map(e => rel(e) + e.offsetWidth / 2);
-  const tw = els[WIN].offsetWidth;
-  const end = ctr[WIN] - rl.clientWidth / 2 + (Math.random() - 0.5) * tw * 0.5;
-  let last = -1, run = true;
-  const tick = () => {
-    if (!run) return;
-    const m = /matrix\(([^)]+)\)/.exec(getComputedStyle(st).transform), tx = m ? parseFloat(m[1].split(",")[4]) : 0, cx = -tx + rl.clientWidth / 2; let i = 0; while (i < ctr.length - 1 && ctr[i] + tw / 2 < cx) i++;
-    if (i !== last) { if (els[last]) els[last].classList.remove("hot"); last = i; if (els[i]) els[i].classList.add("hot"); hap("light"); }
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-  const an = st.animate([{ transform: "translateX(0)" }, { transform: `translateX(${-end}px)` }], { duration: 6600, easing: "cubic-bezier(.07,.8,.1,1)", fill: "forwards" });
-  try { await an.finished; } catch (e) {}
-  run = false; els.forEach(e => e.classList.remove("hot")); els[WIN].classList.add("win"); st.classList.add("done");
-  const p = (o.tiers.find(t => t.d === o.d) || { p: 30 }).p, [rn, rc] = o.d > 0 ? RAR(p) : ["Не повезло", "#8a93a3"];
-  hap(o.d > 0 ? "heavy" : "light"); if (o.d > 0) { fl.style.setProperty("--c", rc); fl.classList.remove("on"); void fl.offsetWidth; fl.classList.add("on"); }
-  await sleepMs(1000);
-  const until = o.until ? new Date(o.until).toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) : "";
-  setIn(`${o.d > 0 ? `<i class="cso-bg on" style="--c:${rc}"></i>` : ""}${tag}<div class="cso-win" style="--rc:${rc}"><div class="cso-rar">${rn}</div><div class="cso-card"><div class="cso-big num" id="cnt">${o.d > 0 ? 0 : "0"}</div><div class="cso-unit">${o.d > 0 ? plural(o.d, ["день", "дня", "дней"]) + " Premium" : "Пусто. В следующий раз повезёт"}</div></div>
-  <div class="cso-s">${o.demo ? "Это демо: приз не начислен. Хочешь по-настоящему, переключись на «Реал»." : o.d > 0 && until ? "Premium действует до " + until : ""}</div></div>
-  <button class="btn" data-a="csagain" data-id="${o.id}">${o.demo ? "Ещё раз" : "К кейсам"}</button><button class="btn sec" data-a="csclose">Закрыть</button>`);
-  if (o.d > 0) {
-    confetti(rc); csBurst($(".cso-win"), [rc, "#fff", "#ffd34d"], 26);
-    const t0 = performance.now(), cnt = $("#cnt"), step = now => { const k = Math.min(1, (now - t0) / 800); if (cnt) cnt.textContent = Math.round(o.d * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
+let caseRun=null, caseBusy=false, caseRequest=0, caseClock=0;
+function caseModal(html,color){
+  const ov=$("#cso");
+  ov.classList.add("on");ov.style.setProperty("--c",color);
+  ov.setAttribute("aria-modal","true");
+  ov.innerHTML=html;
+  for(const node of [$("#app"),$("#nv")]) node.inert=true;
+  const btn=ov.querySelector("button");
+  if(btn) btn.focus({preventScroll:true});
+  try{tg.BackButton.show()}catch{}
+}
+function csClose(){
+  if(caseRun){caseRun.abort();caseRun=null}
+  const ov=$("#cso");ov.classList.remove("on");ov.replaceChildren();
+  for(const node of [$("#app"),$("#nv")]) node.inert=false;
+  try{if(!S.chat)tg.BackButton.hide()}catch{}
+}
+function caseBack(){
+  if(!$("#cso.on"))return false;
+  if(caseRun)caseRun.abort();
+  else if(!caseBusy)csClose();
+  return true;
+}
+const prism = `<div class="zg-gem" aria-hidden="true"><svg viewBox="0 0 100 100">
+<path fill="var(--rc)" d="M50 2 65 32 98 37 74 61 80 95 50 79 20 95 26 61 2 37 35 32Z"/>
+<path fill="#fff" opacity=".8" d="M50 2 50 52 35 32ZM2 37 50 52 26 61Z"/>
+<path fill="#fff" opacity=".42" d="M50 52 98 37 65 32ZM20 95 50 52 26 61Z"/>
+<path fill="#000" opacity=".25" d="M50 52 74 61 80 95ZM50 52 50 79 20 95Z"/>
+<path fill="#fff" opacity=".7" d="M50 2 65 32 98 37 64 34Z M2 37 35 32 50 2 36 34Z"/>
+</svg></div>`;
+function casePrize(o,quiet){
+  const tier=o.tiers.find(t=>t.d===o.d),[name,col]=o.d?RAR(tier.p):["Без приза","#aabbd4"];
+  const date=o.until?new Date(o.until):null;
+  const status=o.demo?"Демо · дни Premium не начисляются":!o.d?"Бесплатный кейс снова откроется через сутки":
+    date && Number.isFinite(+date)?date.getUTCFullYear()>=9999?"Premium навсегда":"Premium до "+date.toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"}):"Дни Premium начислены";
+  caseModal(`<div class="cso-in"><div class="zg-stage">${esc(o.name)}${o.demo?" · демо":""}</div>
+    <div class="cso-win" style="--rc:${col}" role="status">
+      <div class="cso-card">${o.d?prism:""}<div class="cso-rar">${name}</div>
+      <div class="cso-big num">${o.d?"+"+o.d:"0"}</div>
+      <div class="cso-unit">${o.d?plural(o.d,["день","дня","дней"])+" Premium":"дней Premium"}</div>
+      <div class="zg-chance">Вероятность · ${String(tier.p).replace(".",",")}%</div></div>
+      <div class="cso-s">${status}</div></div>
+    <button class="btn" data-a="csagain" data-id="${o.id}">${o.demo?"Ещё раз в демо":"К кейсам"}</button>
+    <button class="btn sec" data-a="csclose">Закрыть</button></div>`,col);
+  if(!quiet && o.d){hap("heavy");confetti(col);csBurst($(".cso-win"),[col,"#fff","#ffdf9a"],18)}
+}
+async function csPlay(o){
+  if(!o.tiers.some(t=>t.d===o.d)) throw new Error("tier");
+  const ctrl=new AbortController(), signal=ctrl.signal;
+  caseRun=ctrl;
+  const c=CS_PAL[o.id][2],quiet=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const skip=`<button class="zg-skip" data-a="csskip">Показать результат</button>`;
+  const label=`<div class="zg-stage">${o.demo?"Демо · ":""}Кейс «${esc(o.name)}»</div>`;
+  const pause=ms=>new Promise((resolve,reject)=>{
+    if(signal.aborted)return reject();
+    const stop=()=>{clearTimeout(timer);reject()};
+    const timer=setTimeout(()=>{signal.removeEventListener("abort",stop);resolve()},ms);
+    signal.addEventListener("abort",stop,{once:true});
+  });
+  try {
+    if(quiet)return;
+    caseModal(`<div class="cso-fl" id="csfl"></div><div class="cso-in">${label}
+      <div class="cso-art drop" id="csart"><div class="zg-orbit"></div>${zkArt(o.id)}</div>
+      <div class="cso-t" id="css" role="status">Открываем кейс</div>${skip}</div>`,c);
+    const art=$("#csart");
+    zkInterior(art.querySelector(".zk-in"));
+    await pause(760);
+    art.className="cso-art land";hap("medium");await pause(390);
+    art.className="cso-art s1";await pause(430);
+    art.className="cso-art s2";hap("light");await pause(390);
+    art.className="cso-art go";$("#csfl").classList.add("on");hap("heavy");
+    csRays(art.querySelector(".zk-cv"),c);
+    await pause(330);csFly(art,o);await pause(1250);
+    const win=32,tiles=Array.from({length:39},(_,i)=>csTile(o,i===win?o.d:csPickTier(o.tiers).d));
+    caseModal(`<div class="cso-in">${label}<div class="cso-rl" aria-hidden="true"><div class="cso-pt"></div><div class="cso-st" id="cst">${tiles.join("")}</div></div><div class="cso-t">Открываем кейс</div>${skip}</div>`,c);
+    const st=$("#cst"), cards=[...st.children], start=performance.now();
+    // Начало ленты привязано к середине рамки. Смещение не зависит от ширины экрана.
+    const center=i=>cards[i].offsetLeft+cards[i].offsetWidth/2;
+    let last=-1, prevHaptic=0;
+    await new Promise((resolve,reject)=>{
+      function tick(now){
+        if(signal.aborted||!st.isConnected)return reject();
+        const t=Math.max(0,Math.min(1,(now-start)/3350)),u=1-Math.pow(1-t,3.55);
+        const x=center(2)+(center(win)-center(2))*u;
+        st.style.transform=`translate3d(${-x}px,0,0)`;
+        const i=Math.round(2+(win-2)*u);
+        if(i!==last){
+          cards[last]?.classList.remove("hot");cards[i].classList.add("hot");last=i;
+          if(now-prevHaptic>104){hap("light");prevHaptic=now}
+        }
+        if(t===1)return resolve();
+        requestAnimationFrame(tick);
+      }
+      signal.addEventListener("abort",()=>reject(),{once:true});
+      requestAnimationFrame(tick);
+    });
+    cards[win].className="cso-ti win";st.classList.add("done");hap("medium");await pause(640);
+  }catch(e){if(!signal.aborted)console.warn("Анимация недоступна")}
+  finally{
+    if(caseRun===ctrl){
+      caseRun=null;
+      casePrize(o,quiet||signal.aborted);
+    }
   }
 }
-async function csOpen(id) { // бесплатные и демо
-  const demo = cmode() === "demo", c = csDef(id); if (!c) return;
-  unsheet();
-  if (demo) return csPlay({ id, name: c.name, tiers: c.tiers, d: Math.max(csPickTier(c.tiers).d, csPickTier(c.tiers).d, csPickTier(c.tiers).d), demo: true });
-  try {
-    const r = await api(id === "outsider" ? "case_outsider" : "case_free");
-    await csPlay({ id, name: c.name, tiers: c.tiers, d: r.d, until: r.until, demo: false });
-    refreshMe(); loadCases();
-  } catch (e) { toast(/cooldown|not_ready/.test(String(e && e.message)) ? "Пока недоступно" : "Не получилось открыть"); loadCases(); }
+function syncCases(){refreshMe().catch(()=>{});loadCases()}
+async function csOpen(id){
+  if(caseBusy)return;
+  const demo=cmode()==="demo",c=csDef(id);
+  if(!c||(!demo&&c.stars))return;
+  if(!demo&&(DEMO||!S.cs||S.cs.fb))return toast(DEMO?"Открой приложение в Telegram":"Обнови список кейсов");
+  caseBusy=true;unsheet();
+  try{
+    if(demo)return await csPlay({...c,d:csPickTier(c.tiers).d,demo:true});
+    caseModal(`<div class="cso-in"><div class="cso-t" role="status">Проверяем доступность…</div></div>`,CS_PAL[id][2]);
+    const r=await api(id==="outsider"?"case_outsider":"case_free",{},18000);
+    await csPlay({...c,d:r.d,until:r.until,demo:false});
+  }catch(e){
+    csClose();toast(/cooldown|not_ready/.test(e?.message)?"Кейс пока недоступен":"Проверь статус кейса и Premium");
+  }finally{caseBusy=false;if(!demo)syncCases()}
 }
-async function csBuy(id) {
-  const c = csDef(id); if (!c) return;
-  if (DEMO) return toast("Реальные кейсы доступны внутри Telegram");
-  unsheet();
-  let link;
-  try { ({ link } = await api("case_invoice", { id })); } catch (e) { return toast("Не удалось создать счёт"); }
-  const after = (S.cs && S.cs.last_t) || 0;
-  tg.openInvoice(link, async st => {
-    if (st !== "paid") { if (st === "failed") toast("Оплата не прошла"); return; }
-    hap("medium");
-    const ov = $("#cso"); ov.classList.add("on");
-    ov.style.setProperty("--c", CS_PAL[id][2]); ov.innerHTML = `<div class="cso-in"><div class="cso-art s1" style="--c:${CS_PAL[id][2]}">${crateArt(id)}</div><div class="cso-t">Оплата прошла</div><div class="cso-s">Готовим приз…</div></div>`;
-    let r = null;
-    for (let i = 0; i < 30 && !r; i++) { await sleepMs(i < 3 ? 600 : 1000); try { const x = await api("case_result", { after }, 9000); if (x && x.ready) r = x; } catch (e) {} }
-    if (!r) { csClose(); toast("Приз придёт сообщением в чат с ботом"); setTimeout(() => { refreshMe(); loadCases(); }, 3000); return; }
-    if (S.cs) S.cs.last_t = r.t || Date.now();
-    await csPlay({ id, name: c.name, tiers: c.tiers, d: r.d, until: r.until, demo: false });
-    refreshMe(); loadCases();
-  });
+async function csBuy(id){
+  if(caseBusy||cmode()==="demo")return;
+  const c=csDef(id);if(!c?.stars)return;
+  if(DEMO)return toast("Оплата доступна в Telegram");
+  if(S.cs?.fb||!S.cs){loadCases();return toast("Обновляем цены и шансы")}
+  if(!window.Telegram?.WebApp?.openInvoice)return toast("Платёжный модуль Telegram ещё не загрузился");
+  caseBusy=true;unsheet();
+  try{
+    const {link,order}=await api("case_invoice",{id},15000);
+    if(!order||!link)throw new Error("invoice");
+    const status=await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>resolve("timeout"),180000);
+      try{tg.openInvoice(link,st=>{clearTimeout(timer);resolve(st)})}catch(e){clearTimeout(timer);reject(e)}
+    });
+    if(status==="cancelled")return;
+    if(status==="failed")return toast("Оплата не прошла");
+    if(status!=="paid"&&status!=="pending")return toast("Проверь статус платежа в Telegram");
+    caseModal(`<div class="cso-in"><div class="cso-t" role="status">Проверяем платёж</div><div class="cso-s">Ждём подтверждение от Telegram…</div></div>`,CS_PAL[id][2]);
+    const end=Date.now()+25500;
+    let r;
+    while(Date.now()<end){
+      await sleepMs(900);
+      try{const x=await api("case_result",{order,id},4000);if(x.ready&&x.case===id&&x.order===order){r=x;break}}catch{}
+    }
+    if(!r){csClose();return toast("Проверь чат с ботом. Повторно платить не нужно.")}
+    await csPlay({...c,d:r.d,until:r.until,demo:false});
+  }catch(e){csClose();toast("Проверь счёт и сообщения в Telegram")}
+  finally{caseBusy=false;syncCases()}
 }
-async function loadCases() {
-  try { S.cs = await api("cases_state"); if (!S.cs || !S.cs.cases) throw 0; } catch (e) { if (!S.cs) S.cs = csFallbackState(); }
-  if (S.tab === "cases" && !$("#cso.on")) render();
+async function loadCases(){
+  const req=++caseRequest;
+  clearTimeout(caseClock);
+  let cs;
+  try{cs=await api("cases_state");if(!cs?.cases)throw 0}catch{cs=csFallbackState()}
+  if(req!==caseRequest)return;
+  S.cs=cs;
+  if(S.tab==="cases"&&!$("#cso.on"))render();
+  if(!cs.fb&&cs.free.left>0){
+    const until=Date.now()+cs.free.left;
+    function update(){
+      if(S.tab!=="cases"||req!==caseRequest)return;
+      cs.free.left=Math.max(0,until-Date.now());
+      if(!cs.free.left)return loadCases();
+      const btn=$(".cs-free .cs-b.mu");
+      if(btn)btn.textContent="через "+leftTxt(cs.free.left);
+      caseClock=setTimeout(update,Math.min(30000,cs.free.left+100));
+    }
+    update();
+  }
 }
 Object.assign(A, {
   cmdopen: (d, el) => { el.closest(".cm").classList.toggle("open"); hap("light"); },
   cmdcopy: d => { try { navigator.clipboard.writeText(d.v); } catch (e) {} toast("Скопировано: " + d.v); hap("light"); },
-  cmode: d => { S.cmode = d.k; save("cmode", d.k); hap("light"); render(); },
+  cmode: d => { if(caseBusy)return; S.cmode = d.k; save("cmode", d.k); hap("light"); render(); },
+  caseReload:()=>loadCases(),
+  csskip:()=>caseRun?.abort(),
   csinfo: d => { hap("light"); csInfo(d.id); },
   csopen: d => csOpen(d.id),
   csbuy: d => { hap("light"); csBuy(d.id); },
-  csagain: d => { if (cmode() === "demo") csOpen(d.id); else csClose(); },
+  csagain: d => { csClose();if(cmode()==="demo")csOpen(d.id);else render() },
   csclose: () => { csClose(); render(); },
 });
 document.addEventListener("input", e => { if (e.target.id === "cq") { S.cq = e.target.value; $("#cml").innerHTML = cmdList(S.cq); } });
@@ -2689,10 +2992,10 @@ $("#flamedefs").innerHTML = FLAME_DEFS;
 $("#scrim").addEventListener("click", unsheet);
 document.addEventListener("input", e => {
   if (e.target.id === "q") { S.q = e.target.value; $("#cl").innerHTML = chatRows((S.chats || []).filter(c => (S.cf === "all" || c.deleted_cnt > 0) && (!S.q.trim() || String(c.chat_name || "").toLowerCase().includes(S.q.trim().toLowerCase()) || String(c.username || "").toLowerCase().includes(S.q.trim().toLowerCase())))); }
-  if (e.target.id === "mq") { S.mq = e.target.value; clearTimeout(window.__mt); window.__mt = setTimeout(async () => { const t = ++S.rq; try { await loadMsgs(); } catch (x) {} if (t !== S.rq) return; paintChat(true); }, 350); }
+  if (e.target.id === "mq") { S.mq=e.target.value;clearTimeout(window.__mt);const t=++S.rq;window.__mt=setTimeout(async()=>{if(!S.chat||t!==S.rq)return;try{await loadMsgs()}catch{if(t===S.rq){S.msgs=[];toast("Ошибка поиска")}}if(t!==S.rq)return;S.ld=false;paintChat(true); }, 350); }
 });
-try { tg.BackButton.onClick(() => { if ($("#lb.on")) return lbClose(); if ($("#ctx.on")) return ctxClose(); if (S.selm) return A.selmode(); if (S.chat) closeChat(); }); } catch (e) {}
-document.addEventListener("keydown", e => { if ($("#lb.on")) { if (e.key === "Escape") lbClose(); else if (e.key === "ArrowLeft") lbStep(-1); else if (e.key === "ArrowRight") lbStep(1); return; } if (e.key === "Escape") { if ($("#ctx.on")) ctxClose(); else if (S.selm) A.selmode(); } });
+const onBack=()=>{ if(caseBack())return;if($("#sheet.on"))return unsheet();if ($("#lb.on")) return lbClose(); if ($("#ctx.on")) return ctxClose(); if (S.selm) return A.selmode(); if (S.chat) closeChat(); };try{tg.BackButton.onClick(onBack)}catch{}
+document.addEventListener("keydown", e => { if(e.key==="Escape" && caseBack())return;if ($("#lb.on")) { if (e.key === "Escape") lbClose(); else if (e.key === "ArrowLeft") lbStep(-1); else if (e.key === "ArrowRight") lbStep(1); return; } if (e.key === "Escape") { if ($("#ctx.on")) ctxClose(); else if (S.selm) A.selmode(); } });
 
 /* ═══ старт: мгновенный показ из кеша, обновление в фоне ═══ */
 (function init() {

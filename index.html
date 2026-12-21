@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ntIPBh8b2NCZ/K4H58iUvSwG9+05lA30ulDdZUAJhr0=' 'sha256-Hz5xg7IUodg+h6b4Iv1LUuVng/FSI8SNWwD2dKJRLmg=' https://telegram.org/js/telegram-web-app.js https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src https://zdqhpnlpqxsilkpxjkxk.supabase.co https://telegram.org; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ntIPBh8b2NCZ/K4H58iUvSwG9+05lA30ulDdZUAJhr0=' 'sha256-sUhIc97Q36eyTEF5J2OHcIDWkauarJ0Z3simZ575fZA=' https://telegram.org/js/telegram-web-app.js https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src https://zdqhpnlpqxsilkpxjkxk.supabase.co https://telegram.org; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0b0e13">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="zg-favicon-32.png">
@@ -1170,7 +1170,7 @@ async function api(action, p = {}, ms) {
   for (let i = 0; i < N; i++) {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || (i ? 15000 : 8000));
     try {
-      const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-init-data": tg.initData }, body, signal: ac.signal });
+      const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-init-data": tg.initData || new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || "" }, body, signal: ac.signal });
       const j = await r.json().catch(() => null);
       if(!j || typeof j!=="object") throw new Error("invalid_response");
       if (r.status >= 500 && i < N - 1) { last = new Error(j.error || r.status); await sleep(400 * (i + 1)); continue; }
@@ -1262,7 +1262,7 @@ function vHome() {
 const AR = (() => { try { const q = new URLSearchParams(location.search), sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.hash.slice(1)).get("tgWebAppStartParam") || "", m = /^ar_(\d{3,15})$/.exec(sp), v = q.get("ar") || (m && m[1]) || ""; return /^\d{3,15}$/.test(v) ? { id: +v, n: String(q.get("n") || "").slice(0, 40) } : null; } catch (e) { return null; } })();
 function openAr() {
   if (!AR) return false;
-  if (!(DEMO || (S.me && S.me.user && S.me.user.admin))) { try { toast("Нет доступа"); } catch (e) {} return false; }
+  if (DEMO || !(S.me && S.me.user && S.me.user.admin)) { try { toast("Нет доступа"); } catch (e) {} return false; }
   S.arDeep = true; S.arName = AR.n; document.body.classList.add("ar-only"); A.owner({ id: AR.id }); return true;
 }
 function vChats() {
@@ -1806,7 +1806,7 @@ function getMedia(id, t, thumb) {
       for (let i = 0; i < 3; i++) {
         try {
           if (DEMO) { const r = await demo("media", { id }), blob = new Blob([decodeURIComponent(r.src.split(",")[1])], { type: "image/svg+xml" }); return { blob, kind: r.kind, url: URL.createObjectURL(blob) }; }
-          const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-init-data": tg.initData }, body: JSON.stringify({ action: "media", raw: true, id, ...(thumb ? { thumb: true } : {}), tz: -new Date().getTimezoneOffset() }) });
+          const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-init-data": tg.initData || new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || "" }, body: JSON.stringify({ action: "media", raw: true, id, ...(thumb ? { thumb: true } : {}), tz: -new Date().getTimezoneOffset() }) });
           if (!r.ok) { const j = await r.json().catch(() => ({})); const e = new Error(j.error || r.status); e.fatal = [404, 413].includes(r.status); e.status = r.status; throw e; }
           const blob = await r.blob();
           return { blob, kind: r.headers.get("x-kind") || (blob.type.startsWith("video") ? "video" : blob.type.startsWith("audio") ? "audio" : "image"), url: URL.createObjectURL(blob) };
@@ -2138,7 +2138,7 @@ async function loadChats() {
 let rt = 0;
 function retry() {
   if (!S.me) { $("#app").innerHTML = `<div class="top"><h1>ZetGram</h1></div>${sk(3)}<div class="empty">Подключаемся…</div>`; }
-  setTimeout(async () => { try { await refreshMe(); loadChats(); } catch (e) { if (++rt < 10) retry(); else $("#app").innerHTML = `<div class="empty"><b>Нет связи с сервером</b><br><button class="btn" style="margin-top:16px" data-a="retryapp">Повторить</button></div>`; } }, 2500);
+  setTimeout(async () => { try { await refreshMe(); if (!openAr()) loadChats(); } catch (e) { if (++rt < 10) retry(); else $("#app").innerHTML = `<div class="empty"><b>Нет связи с сервером</b><br><button class="btn" style="margin-top:16px" data-a="retryapp">Повторить</button></div>`; } }, 2500);
 }
 
 /* ═══ действия ═══ */

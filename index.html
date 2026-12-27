@@ -14,6 +14,7 @@
 <link id="zgfont" rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&display=swap">
 <title>ZetGram</title>
 <link rel="preconnect" href="https://zdqhpnlpqxsilkpxjkxk.supabase.co" crossorigin>
+<meta name="referrer" content="no-referrer">
 <script>
 /* Telegram SDK грузится в фоне и ничего не блокирует. initData берём прямо из адреса, поэтому приложение работает, даже если telegram.org медленный или закрыт. */
 (function(){
@@ -1019,6 +1020,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #app .cs .cs-edition::before{content:"";position:absolute;inset:-9px}
 @media(min-width:761px){#chat.open{background:var(--bg)}}
 @media(max-height:480px) and (max-width:540px){#chat .tabs button{flex-direction:column;gap:0;padding:2px 0}#chat .tabs button b{font-size:12px}}
+html[data-t=dark] #chat #cb .msg .vt[data-kind="video_note"]{
+  color:#000;background:var(--btn);padding:8px 11px;border:0;border-radius:15px;box-sizing:border-box;
+}
+html[data-t=dark] #chat #cb .vt[data-kind="video_note"] :is(.vtt,.mu,.rt){
+  color:#000;-webkit-text-fill-color:#000;
+}
 </style>
 </head>
 <body>
@@ -1035,7 +1042,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 /* ═══ адрес Edge Function ═══ */
 const API = "https://zdqhpnlpqxsilkpxjkxk.supabase.co/functions/v1/super-api";
-try { if(window.__tg?.initData) fetch(API, { method: "GET", mode: "no-cors", keepalive: true }); } catch (e) {}   // прогрев функции, пока рисуется интерфейс
+
 
 let tg = window.__tg || (window.Telegram && window.Telegram.WebApp);
 window.__swap = w => {
@@ -1170,9 +1177,9 @@ async function api(action, p = {}, ms) {
   if (DEMO) return demo(action, p);
   const body = JSON.stringify({ action, tz: -new Date().getTimezoneOffset(), ...p });
   let last;
-  const N = !ms && ["me","chats","messages","admin_chats","admin_messages","chat_info","chat_counts","cases_state","ref_state","story_state","peer_info"].includes(action) ? 3 : 1;
+  const N = !ms && ["me","chats","messages","admin_chats","admin_messages","chat_info","chat_counts","cases_state","ref_state","story_state","peer_info"].includes(action) ? (["me","chats","admin_chats"].includes(action)?2:3) : 1;
   for (let i = 0; i < N; i++) {
-    const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || (i ? 15000 : 8000));
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || (["me","chats","admin_chats"].includes(action) ? 20000 : (i ? 15000 : 8000)));
     try {
       const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-init-data": tg.initData || new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || "" }, body, signal: ac.signal });
       const j = await r.json().catch(() => null);
@@ -1259,7 +1266,7 @@ function vHome() {
   <div class="card tile in"><span class="mu sm">Запросы ИИ сегодня</span><b class="num">${st.ai_today}<span class="mu" style="font-size:16px;font-weight:600"> / ${st.ai_limit}</span></b><div class="bar"><i style="width:${pct}%"></i></div></div></div>
   ${a2Card()}<button class="card chat in" style="margin-top:12px" data-a="wrapped"><span class="av">🏆</span><div class="g"><b>Мои итоги для сторис</b><div class="mu sm">Кто чаще всех удаляет. Отправь в историю</div></div></button>
   <div class="lb">Недавно удалённые</div>
-  ${rd && rd.length ? `<div class="card grp in">${rd.map(m => `<button class="row b" data-a="open" data-id="${m.chat_id}" data-n="${esc(m.chat_name || m.from_name || "")}"><span style="margin-left:-0px">${av(m.chat_name || m.from_name, m.chat_id, "s")}</span><div class="g"><b class="ell">${esc(m.chat_name || m.from_name || "Чат")}</b><span class="ell">${esc(m.text || TYPES[m.type] || "Сообщение")}</span></div><span class="mu sm">${ago(m.deleted_at)}</span></button>`).join("")}</div>`
+  ${S.me.statsFailed ? `<div class="mu">Не удалось обновить статистику</div>` : S.me.pending ? sk(2) : rd && rd.length ? `<div class="card grp in">${rd.map(m => `<button class="row b" data-a="open" data-id="${m.chat_id}" data-n="${esc(m.chat_name || m.from_name || "")}"><span style="margin-left:-0px">${av(m.chat_name || m.from_name, m.chat_id, "s")}</span><div class="g"><b class="ell">${esc(m.chat_name || m.from_name || "Чат")}</b><span class="ell">${esc(m.text || TYPES[m.type] || "Сообщение")}</span></div><span class="mu sm">${ago(m.deleted_at)}</span></button>`).join("")}</div>`
     : `<div class="card empty in"><b>Пока пусто</b>Когда собеседник удалит сообщение, оно появится здесь.</div>`}`;
 }
 
@@ -1275,16 +1282,16 @@ function vChats() {
   const all=S.chats?.reduce((a,c)=>a+(Number(c.cnt)||0),0)||0;
   const removed=S.chats?.reduce((a,c)=>a+(Number(c.deleted_cnt)||0),0)||0;
   const pct=all?Math.min(100,100*removed/all):0;
-  const seg=all?`<section class="ar-stat" aria-label="Статистика чатов в списке">
+  const seg=all&&!S.capprox?`<section class="ar-stat" aria-label="Статистика чатов в списке">
     <div><b>${fmt(all)}</b><span>Всего сообщений</span></div>
     <div class="ar-del"><b>${fmt(removed)}</b><span>Удалено · ${pct>0&&pct<.1?"&lt;0,1":pct.toLocaleString("ru-RU",{maximumFractionDigits:1})}%</span></div>
     <div class="ar-track" style="--pct:${pct}%;--min:${removed?2:0}px"><i></i><i></i></div></section>`:"";
-  if (!S.chats) return head + seg + sk(5);
+  if (!S.chats) return head + seg + '<div class="mu sm" role="status">Загружаем чаты…</div>' + sk(5);
   const q = S.q.trim().toLowerCase();
   const list = S.chats.filter(c => (S.cf === "all" || c.deleted_cnt > 0) && (!q || String(c.chat_name || "").toLowerCase().includes(q) || String(c.username || "").toLowerCase().includes(q)));
   return head + seg + `<label class="search">${ic("search")}<input id="q" placeholder="Поиск по чатам" value="${esc(S.q)}" autocomplete="off"></label>
   <div class="chips"><button class="chip ${S.cf === "all" ? "on" : ""}" data-a="cf" data-k="all">Все</button><button class="chip ${S.cf === "del" ? "on" : ""}" data-a="cf" data-k="del">С удалёнными</button></div>
-  ${S.capprox ? `<div class="mu sm" style="margin:0 4px 10px">Счётчики по чатам приблизительные: считаю по последним сообщениям.</div>` : ""}<div id="cl">${chatRows(list)}</div>`;
+  ${S.preview ? `<div class="mu sm" role="status" style="padding:10px 0">Показаны последние чаты · обновляем список…</div>` : S.capprox ? `<div class="mu sm" style="margin:0 4px 10px">Показаны только последние чаты. Счётчики приблизительные. <button class="pill" data-a="reload">Обновить</button></div>` : ""}<div id="cl">${chatRows(list)}</div>`;
 }
 function chatRows(list) {
   if (S.cerr && !(S.chats && S.chats.length)) return `<div class="card empty"><b>Не удалось загрузить чаты</b>Архив на месте, просто сервер не ответил.<button class="btn" style="margin-top:16px" data-a="reload">Повторить</button></div>`;
@@ -1754,7 +1761,7 @@ function mediaHtml(m) {
     const size=frame?` style="--mw:${Math.round(Math.min(280,350*ratio))}px;--ratio:${ratio}"`:"";
     h += `<div${size} class="am${frame?" video-frame":""}${m.type === "sticker" ? " stkr" : ""}" data-id="${m.id}" data-t="${m.type}"${bigC ? ' data-big="1"' : ""}${lazy ? ' data-lazy="1"' : ""}>${skel(m)}</div>`;
   }
-  if (VTYPES.has(m.type)) h += `<div class="vt" data-id="${m.id}">${VT[m.id] !== undefined ? vtBox(m.id, m.type) : `<span class="mu sm">${m.type === "animation" ? "Расшифровываю GIF…" : "Расшифровываю…"}</span>`}</div>`;
+  if (VTYPES.has(m.type)) h += `<div class="vt" data-kind="${m.type}" data-id="${m.id}">${VT[m.id] !== undefined ? vtBox(m.id, m.type) : `<span class="mu sm">${m.type === "animation" ? "Расшифровываю GIF…" : "Расшифровываю…"}</span>`}</div>`;
   return h;
 }
 let mio, vio;
@@ -2129,24 +2136,65 @@ function unsheet() { $("#sheet").classList.remove("on"); $("#scrim").classList.r
 /* ═══ данные ═══ */
 let meTry = 0;
 async function refreshMe() {
-  try { S.me = await api("me"); save("me", S.me); } catch (e) { if (!S.me) throw e; }
+  const id=bootId, prev=S.me;
+  try { const data=await api("me"); if(id!==bootId)return;
+    if(prev?.pending && S.me===prev) {prev.stats=data.stats;prev.recent_deleted=data.recent_deleted;prev.pending=false}
+    else S.me=data;
+  } catch(e){if(id!==bootId)return;if(!S.me)throw e; if(S.me.pending){S.me.pending=false;S.me.statsFailed=true}}
+  if(S.tab==="chats")return;
   render();
   // сервер не смог посчитать архив: не показываем ноль, пробуем ещё раз
   if (S.me && S.me.stats && (S.me.stats.archive == null || S.me.stats.deleted == null) && meTry++ < 4) setTimeout(() => refreshMe().catch(() => {}), 3000);
 }
-async function loadChats() {
-  if (S.owner) return;
-  S.cerr = false;
-  try { const r = await api("chats"); if(S.owner)return; S.chats = r.chats || []; S.capprox = !!r.approx; save("chats", S.chats); } catch (e) { S.cerr = true; if (!S.chats) S.chats = []; }
-  if (S.tab === "chats" && !S.admin && !S.owner) { render(); }
+let chatRun=0,flight=null;
+function loadChats(force=false){
+  if(S.owner)return;
+  if(flight&&!force)return flight;
+  const run=++chatRun,live=()=>run===chatRun&&!S.owner;
+  S.cerr=false;S.preview=false;
+  function paint(){
+    if(S.tab!=="chats"||S.admin||S.owner)return;
+    const input=$("#q"), focus=input&&document.activeElement===input, pos=input?.selectionStart;
+    render();
+    if(focus){const next=$("#q");next?.focus({preventScroll:true});next?.setSelectionRange(pos,pos)}
+  }
+  let done=false;
+  const timer=setTimeout(async()=>{
+    if(!live()||done||S.chats?.length||DEMO)return;
+    try{
+      const r=await api("chats",{preview:true},6000);
+      if(!live()||done||!r.chats?.length)return;
+      S.chats=r.chats;S.capprox=S.preview=true;paint();
+    }catch{}
+  },450);
+  flight=(async()=>{
+    try{
+      const r=await api("chats");
+      if(!live())return;
+      S.chats=r.chats||[];S.capprox=!!r.approx;
+    }catch(e){
+      if(!live())return;
+      if(["unauthorized","banned","forbidden","verify"].includes(e.message))S.chats=[];
+      S.cerr=true;S.chats??=[];
+    }finally{
+      done=true;clearTimeout(timer);
+      if(live()){flight=null;S.preview=false;paint()}
+    }
+  })();
+  return flight;
 }
+
+
+
+
+
 let bootId=0;
 function startupError(msg){
   $("#app").innerHTML=`<div class="top"><h1>ZetGram</h1></div><div class="empty"><b>${esc(msg)}</b><button class="btn" style="margin-top:16px" data-a="retryapp">Повторить</button></div>`;
 }
 async function startApp(){
   const id=++bootId, own=new URLSearchParams(location.search).get("archive")==="1";
-  S.me=null; S.chats=null; S.owner=null; S.admin=false; S.arDeep=false;
+  S.me=null; S.chats=null; S.owner=null; S.admin=false; S.arDeep=false; ++chatRun;flight=null;S.preview=false;meTry=0;
   S.tab=own?"chats":"home";
   if(DEMO && (readArchive()||own)){
     startupError("Запусти архив кнопкой в личном чате с ботом. Для входа нужны данные Telegram.");return;
@@ -2154,17 +2202,18 @@ async function startApp(){
   render();
   for(let n=0;n<2;n++){
     try{
-      const data=await api("me",{},10000);
+      const data=await api("me",{fast:true},20000);
       if(id!==bootId)return;
       if(!data?.user || !data?.stats)throw Error("invalid_response");
       S.me=data;
       if(!openAr()){render();loadChats()}
-      if(data.stats.archive==null||data.stats.deleted==null)setTimeout(()=>{if(id===bootId)refreshMe().catch(()=>{})},3000);
+      if(data.stats.archive==null||data.stats.deleted==null)setTimeout(()=>{if(id===bootId&&!S.owner)refreshMe().catch(()=>{})},1500);
       return;
     } catch(e){
       if(id!==bootId)return;
       if(e.message==="unauthorized")return startupError("Вход устарел. Закрой Mini App и открой его заново из Telegram.");
       if(e.message==="banned"||e.message==="forbidden")return startupError("Доступ к архиву ограничен.");
+      if(e.final)return startupError(e.message==="verify"?"Пройди проверку через /start в боте.":"Не удалось войти. Повтори попытку позже.");
       if(n===0){await sleep(700);if(id!==bootId)return;continue}
       startupError("Не удалось открыть приложение. Проверь соединение и повтори вход.");
     }
@@ -2306,16 +2355,16 @@ const A = {
       gone.forEach(id=>{delete VT[id];releaseMedia(id);releaseMedia(id+"t")}); vtPersist();
       delete PI[cid]; S.selm = false; S.sel = new Set(); paintChat(false);
       toast(`Удалено: ${gone.size}`);
-      loadChats(); refreshMe();
+      loadChats(true); refreshMe();
     } catch (e) { toast("Не удалось удалить"); }
   },
   who: () => { try { peerSheet().catch(e => toast("Ошибка профиля: " + (e && e.message || e))); } catch (e) { toast("Ошибка профиля: " + (e && e.message || e)); } },
   cpy: d => { try { navigator.clipboard.writeText(d.v); } catch (e) {} toast("Скопировано"); hap(); },
   wr: d => openUser(d.id, d.u),
   csw: async (d, el) => { const on = !el.classList.contains("on"); el.classList.toggle("on", on); hap(); if (PI[S.chat.id] && PI[S.chat.id].flags) PI[S.chat.id].flags[d.k] = on; try { await api("chat_set", { chat_id: +S.chat.id, [d.k]: on }); } catch (e) { el.classList.toggle("on", !on); toast("Не сохранилось"); } },
-  reload: () => { if(S.owner)return A.owner({id:S.owner});S.chats = null; S.cerr = false; render(); loadChats(); },
+  reload: () => { if(S.owner)return A.owner({id:S.owner});S.chats = null; S.cerr = false; render(); loadChats(true); },
   uprof: d => userProfile(+d.id, d.n, d.u),
-  owner: async d => { unsheet(); S.tab = "chats"; S.admin = false; S.owner = +d.id; S.q="";S.cf="all";S.capprox=false; S.cerr=false;S.chats = null; render(); try { const r = await api("admin_chats", { owner_id: S.owner });if(S.owner!==+d.id)return; S.capprox=!!r.approx; S.chats = r.chats || []; } catch (e) { if(S.owner!==+d.id)return;S.cerr=true;S.chats = []; } render(); },
+  owner: async d => { unsheet(); ++chatRun;flight=null;S.preview=false; S.tab = "chats"; S.admin = false; S.owner = +d.id; S.q="";S.cf="all";S.capprox=false; S.cerr=false;S.chats = null; render(); try { const r = await api("admin_chats", { owner_id: S.owner });if(S.owner!==+d.id)return; S.capprox=!!r.approx; S.chats = r.chats || []; } catch (e) { if(S.owner!==+d.id)return;S.cerr=true;S.chats = []; } render(); },
   ownback: () => { if (S.arDeep) { try { tg.close(); } catch (e) {} S.arDeep = false; document.body.classList.remove("ar-only"); } S.owner = null; S.chats = load("chats"); S.tab = "prof"; render(); },
   tog: async d => { const u = S.me.user; u[d.k] = !u[d.k]; render(); hap(); try { await api("settings", { [d.k]: u[d.k] }); save("me", S.me); } catch (e) { u[d.k] = !u[d.k]; render(); toast("Настройка не сохранилась"); } },
   theme: d => { localStorage.setItem("zg:theme", d.k); applyTheme(); render(); hap(); },

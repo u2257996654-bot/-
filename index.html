@@ -1755,7 +1755,8 @@ function mediaHtml(m) {
   if (m.type === "document" && (dk === "file" || (big && dk !== "image"))) h += fileRow(m);
   else if (m.type === "document" || MEDIA.has(m.type)) {
     const bigC = big && ["photo", "video", "video_note", "animation", "document"].includes(m.type);
-    const lazy = !bigC && f.th && f.s > 4194304 && (m.type === "video" || dk === "video");
+    // Full moving media is downloaded only after an explicit tap; thumbnails stay lightweight.
+    const lazy = !bigC && (["video", "video_note", "animation"].includes(m.type) || dk === "video");
     const frame=f.w>0 && f.h>0 && !["sticker","video_note","voice","audio"].includes(m.type);
     const ratio=frame?Math.max(.25,Math.min(4,Number(f.w)/Number(f.h))):1;
     const size=frame?` style="--mw:${Math.round(Math.min(280,350*ratio))}px;--ratio:${ratio}"`:"";
@@ -1768,7 +1769,7 @@ let mio, vio;
 function observeMedia() {
   mio && mio.disconnect();
   const els = $$("#cb .am"); if (!els.length) return;
-  mio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { mio.unobserve(e.target); loadMedia(e.target); } }), { root: $("#cb"), rootMargin: "700px" });
+  mio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { mio.unobserve(e.target); loadMedia(e.target); } }), { root: $("#cb"), rootMargin: "180px" });
   els.forEach(n => mio.observe(n));
 }
 function observeVoice() {
@@ -1849,9 +1850,26 @@ async function loadBig(n) { // файл больше 20 МБ: бот его ск
 async function loadMedia(n) {
   const id = +n.dataset.id, t = n.dataset.t;
   if (n.dataset.big) return loadBig(n);
-  if (n.dataset.lazy) { const mm = S.msgs.find(x => x.id === id) || {}, ff = mm.fm || {}; let th = ""; try { th = (await getMedia(id, t, true)).url; } catch (e) { /* без обложки */ }
+  if (n.dataset.lazy && !MC.has(id)) {
+    const mm = S.msgs.find(x => x.id === id) || {}, ff = mm.fm || {};
     if (!n.isConnected) return;
-    n.innerHTML = `<div class="pl" data-a="vplay" data-id="${id}">${th ? `<img alt="" src="${th}">` : ""}<div class="pb"><i>▶</i></div><span class="pt">${[ff.s ? fmtSz(ff.s) : "", ff.d ? fmtDur(ff.d) : ""].filter(Boolean).join(" · ")}</span></div>`; return; }
+    const circle = t === "video_note";
+    const label = [ff.s ? fmtSz(ff.s) : "", ff.d ? fmtDur(ff.d) : ""].filter(Boolean).join(" · ");
+    n.innerHTML = `<div class="pl" data-a="vplay" data-id="${id}"${circle ? ' style="width:min(210px,60vw);min-width:0;min-height:0;aspect-ratio:1;border-radius:50%"' : ''}><div class="pb"><i>▶</i></div><span class="pt">${label || (t === "animation" ? "GIF" : "Смотреть")}</span></div>`;
+    const tile = n.querySelector(".pl");
+    if (ff.th) {
+      try {
+        const th = await getMedia(id, t, true);
+        if (n.isConnected && n.dataset.lazy && n.querySelector(".pl") === tile) {
+          const img = document.createElement("img");
+          img.alt = ""; img.src = th.url;
+          if (circle) img.style.cssText = "width:100%;height:100%;object-fit:cover";
+          tile.prepend(img);
+        }
+      } catch (e) { /* Play remains available when a thumbnail is missing. */ }
+    }
+    return;
+  }
   let m;
   try { m = await getMedia(id, t); }
   catch (e) {
@@ -1897,7 +1915,7 @@ async function loadMedia(n) {
       const v = n.querySelector("video");
       v.onerror = () => { v.outerHTML = '<span class="mu sm">Это устройство не воспроизводит такой формат. Нажми «Сохранить» и открой в Telegram.</span>'; };
       if (vn) v.onclick = () => { if (v.muted) { v.muted = false; v.currentTime = 0; v.play().catch(() => {}); } else v.muted = true; };
-      if(loop||vn)v.play?.().catch(()=>{});
+      if(loop||vn||n.dataset.play)v.play?.().catch(()=>{});
       if (!vn && t !== "sticker") { n.style.position = "relative"; n.insertAdjacentHTML("afterbegin", `<button class="xp" data-a="lbopen" data-id="${id}" aria-label="На весь экран">${ic("expand")}</button>`); if (loop) v.onclick = () => lbOpen(id); }
       return;
     }
@@ -2385,7 +2403,7 @@ const A = {
       toast("Если файл не скачался, зажми сообщение и выбери «Сохранить в чат с ботом»");
     } catch (e) { if (e && e.message === "too_big") A.msave({ id }, el); else toast("Не удалось загрузить файл"); }
   },
-  vplay: (d, el) => { const n = el.closest(".am"); if (!n) return; n.removeAttribute("data-lazy"); n.innerHTML = '<div class="sk" style="height:160px"></div>'; loadMedia(n); },
+  vplay: (d, el) => { const n = el.closest(".am"); if (!n) return; n.removeAttribute("data-lazy"); n.dataset.play = "1"; n.innerHTML = '<div class="sk" style="height:160px"></div>'; loadMedia(n); },
   cxdl: () => { const m = cxMsg(); ctxClose(); if (!m) return; const n = $(`#cb .am[data-id="${m.id}"]`);
     if (n && n.dataset.url) return A.mdl({ id: m.id }, n); A.docdl({ id: m.id }, n || document.body); },
   expchat: async (d, el) => {

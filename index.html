@@ -1038,7 +1038,24 @@ html[data-t=dark] #chat #cb .vt[data-kind="video_note"] :is(.vtt,.mu,.rt){
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet"></div>
 <div id="toast" role="status"></div>
-
+<script>
+/* Lightweight recovery for an early startup failure; never requests data itself. */
+(function () {
+  var app = document.getElementById("app"), retried = false;
+  function pending() { return app && app.textContent.indexOf("Открываем приложение") !== -1; }
+  function recovery() {
+    if (!pending()) return;
+    if (!retried && typeof window.startApp === "function") {
+      retried = true;
+      try { var task = window.startApp(); if(task && task.catch) task.catch(function(){}); } catch (_) {}
+      setTimeout(recovery, 4500); return;
+    }
+    app.innerHTML = '<div class="top"><h1>ZetGram</h1></div><div class="card empty"><b>Не удалось запустить интерфейс</b>Открой Mini App заново кнопкой в Telegram.<button class="btn" id="zg-hard-retry" style="margin-top:16px">Повторить</button></div>';
+    var b = document.getElementById("zg-hard-retry"); if(b)b.onclick=function(){location.reload()};
+  }
+  setTimeout(recovery, 5000);
+})();
+</script>
 <script>
 /* ═══ адрес Edge Function ═══ */
 const API = "https://zdqhpnlpqxsilkpxjkxk.supabase.co/functions/v1/super-api";
@@ -1051,6 +1068,22 @@ window.__swap = w => {
   tg=w; DEMO=false;
   if(late)startApp(); try { w.BackButton.onClick(onBack);if(S.chat||$("#cso.on"))w.BackButton.show();w.ready(); w.expand(); } catch (e) {} };
 let DEMO = !(tg && tg.initData);
+function launchInitData() {
+  const sdk = window.Telegram?.WebApp?.initData || tg?.initData || window.__tg?.initData;
+  if (sdk) return sdk;
+  try { return new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || new URLSearchParams(location.search).get("tgWebAppData") || ""; } catch (_) { return ""; }
+}
+function syncLaunchAuth() {
+  const sdk = window.Telegram?.WebApp;
+  if (sdk?.initData) { tg = sdk; DEMO = false; return true; }
+  const raw = launchInitData(); if (!raw) return false;
+  if (!tg?.initData) {
+    const p = new URLSearchParams(raw); let user = null;
+    try { user = JSON.parse(p.get("user") || "null"); } catch (_) {}
+    tg = { initData: raw, initDataUnsafe: { user, start_param: p.get("start_param") || "" }, colorScheme: "dark" };
+  }
+  DEMO = false; return true;
+}
 window.addEventListener("error", e => { if(e.message && e.message!=="Script error.")console.warn("Ошибка интерфейса",e.lineno); });
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1179,9 +1212,9 @@ async function api(action, p = {}, ms) {
   let last;
   const N = !ms && ["me","chats","messages","admin_chats","admin_messages","chat_info","chat_counts","cases_state","ref_state","story_state","peer_info"].includes(action) ? (["me","chats","admin_chats"].includes(action)?2:3) : 1;
   for (let i = 0; i < N; i++) {
-    const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || (["me","chats","admin_chats"].includes(action) ? 20000 : (i ? 15000 : 8000)));
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || (action === "admin_chats" ? (i ? 14000 : 9000) : (["me","chats"].includes(action) ? 20000 : (i ? 15000 : 8000))));
     try {
-      const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-init-data": tg.initData || new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || "" }, body, signal: ac.signal });
+      const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-init-data": launchInitData() }, body, signal: ac.signal });
       const j = await r.json().catch(() => null);
       if(!j || typeof j!=="object") throw new Error("invalid_response");
       if (r.status >= 500 && i < N - 1) { last = new Error(j.error || r.status); await sleep(400 * (i + 1)); continue; }
@@ -1270,7 +1303,15 @@ function vHome() {
     : `<div class="card empty in"><b>Пока пусто</b>Когда собеседник удалит сообщение, оно появится здесь.</div>`}`;
 }
 
-const readArchive = (() => { try { const q = new URLSearchParams(location.search), sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.hash.slice(1)).get("tgWebAppStartParam") || "", m = /^ar_(\d{3,15})$/.exec(sp), v = q.get("ar") || (m && m[1]) || ""; return /^\d{3,15}$/.test(v) ? { id: +v, n: String(q.get("n") || "").slice(0, 40) } : null; } catch (e) { return null; } });
+const readArchive = () => {
+  try {
+    const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
+    const signed = new URLSearchParams(launchInitData());
+    const sp = signed.get("start_param") || tg?.initDataUnsafe?.start_param || h.get("tgWebAppStartParam") || q.get("tgWebAppStartParam") || "";
+    const m = /^ar_(\d{3,16})$/.exec(sp), v = q.get("ar") || (m && m[1]) || "";
+    const id = Number(v); return /^\d{3,16}$/.test(v) && Number.isSafeInteger(id) && id > 0 ? {id, n:String(q.get("n") || "").slice(0,40)} : null;
+  } catch (_) { return null; }
+};
 function openAr() {
   const AR=readArchive();
   if (!AR) return false;
@@ -1294,7 +1335,7 @@ function vChats() {
   ${S.preview ? `<div class="mu sm" role="status" style="padding:10px 0">Показаны последние чаты · обновляем список…</div>` : S.capprox ? `<div class="mu sm" style="margin:0 4px 10px">Показаны только последние чаты. Счётчики приблизительные. <button class="pill" data-a="reload">Обновить</button></div>` : ""}<div id="cl">${chatRows(list)}</div>`;
 }
 function chatRows(list) {
-  if (S.cerr && !(S.chats && S.chats.length)) return `<div class="card empty"><b>Не удалось загрузить чаты</b>Архив на месте, просто сервер не ответил.<button class="btn" style="margin-top:16px" data-a="reload">Повторить</button></div>`;
+  if (S.cerr && !(S.chats && S.chats.length)) return `<div class="card empty"><b>Не удалось загрузить чаты</b>${S.owner ? esc(S.cerrMsg || "Сервер не ответил. Попробуй снова.") : "Архив на месте, просто сервер не ответил."}<button class="btn" style="margin-top:16px" data-a="reload">Повторить</button></div>`;
   if (!list.length) return `<div class="card empty"><b>${S.chats && S.chats.length ? "Ничего не найдено" : "Чатов пока нет"}</b>${S.chats && S.chats.length ? "" : "Они появятся, как только бот сохранит первые сообщения."}</div>`;
   return list.map((c, i) => `<button class="card chat in" style="animation-delay:${Math.min(i, 8) * 30}ms" data-a="open" data-id="${c.chat_id}" data-n="${esc(c.chat_name || "")}">${av(c.chat_name, c.chat_id)}<div class="g"><div class="l1"><b class="ell">${esc(c.chat_name || "Чат " + c.chat_id)}${stkChip(c)}</b><span class="mu sm">${c.last_at ? ago(c.last_at) : ""}</span></div><div class="mu sm ar-line"><span class="ell">${c.username ? "@" + esc(c.username) + " · " : ""}${fmt(c.cnt)} ${plural(c.cnt, ["сообщение", "сообщения", "сообщений"])}</span>${c.deleted_cnt > 0 ? ` <span class="badge">${fmt(c.deleted_cnt)} удал.</span>` : ""}</div></div></button>`).join("");
 }
@@ -1402,6 +1443,7 @@ function chatHtml() {
     out += `<div class="mr ${mine ? "me" : ""} ${pS ? "sp" : ""} ${S.sel && S.sel.has(m.id) ? "pick" : ""} ${an ? "in" : ""}" data-mid="${m.id}"${an ? ` style="--d:${(i - (ms.length - 14)) * 32}ms"` : ""}><div class="msg ${cls}">${m.deleted_at ? `<span class="tag">${ic("trash", 12)}Удалено в ${hm(m.deleted_at)}</span>` : ""}${rqHtml(m)}${mediaHtml(m)}${t ? `<p class="tx" dir="auto">${t}</p>` : ""}${eds.length ? `<div class="ed"><b>Было</b><span>${eds.map(esc).join(" → ")}</span></div>` : ""}${mfHtml(m)}</div></div>`;
   });
   if (S.ld) out = `<div class="sk m"></div><div class="sk m r"></div><div class="sk m"></div><div class="sk m r"></div>`;
+  else if (S.owner && S.msgError) out = `<div class="card empty"><b>Не удалось загрузить переписку</b>${esc(S.msgError)}<button class="btn" style="margin-top:16px" data-a="retryadminchat">Повторить</button></div>`;
   else if (!S.msgs.length) out = `<div class="empty"><b>${S.mq ? "Ничего не найдено" : EM[S.mf] || "Ничего нет"}</b>${S.mq ? "Попробуй другое слово." : "В этом чате по этой вкладке пока пусто."}</div>`;
   else if (!S.owner && !S.mq && !hintSeen()) out = `<div class="hint" data-a="hintx">Зажми сообщение: меню. Свайп влево: удалить из архива</div>` + out;
   else if (S.owner && !S.mq && S.mf === "all") out = `<div class="hint">Справа — <b>${esc(S.arName || "владелец архива")}</b>, слева — <b>${esc(c.n || "собеседник")}</b></div>` + out;
@@ -1601,6 +1643,7 @@ async function loadMsgs(mode) { // без аргумента: свежие; true
     : await api("messages", { ...base, filter: S.mf === "all" ? undefined : S.mf, q: S.mq || undefined });
   if(request!==S.rq || S.chat!==c)return false;
   const seen=new Set(older||newer?S.msgs.map(m=>String(m.id)):[]);
+  S.msgError = "";
   const got=(r.messages||[]).slice().reverse().filter(m=>!seen.has(String(m.id)));
   if (newer) { S.msgs = [...S.msgs, ...got]; S.moreNew = !!r.moreNew; }
   else if (older) { S.msgs = [...got, ...S.msgs]; S.more = !!r.more; }
@@ -1646,7 +1689,7 @@ async function openChat(id, n) {
   const row = (S.chats || []).find(c => String(c.chat_id) === String(id));
   S.selm = false; S.sel = new Set();
   S.stick = true; S.chat = { id, n }; S.msgs = []; S.more = false; S.moreNew = false; S.mf = "all"; S.mq = ""; S.sq = false; S.ld = true; S.anim = true;
-  S.cc = row ? { all: row.cnt, deleted: row.deleted_cnt } : {}; S.pp = null;
+  S.cc = row ? { all: row.cnt, deleted: row.deleted_cnt } : {}; S.pp = null; S.msgError = "";
   const currentChat=S.chat;
   api("chat_info", { chat_id: +id, ...(S.owner ? { owner_id: S.owner } : {}) }).then(r => { if(S.chat===currentChat){S.pp=r;refreshChatHead()} }).catch(() => {});
   const el = $("#chat"); el.innerHTML = chatHtml(); el.classList.add("open");
@@ -1656,7 +1699,7 @@ async function openChat(id, n) {
     for (const k of ["all", "deleted", "edited", "media"]) if (r && r[k] != null) S.cc[k] = r[k];
     refreshChatHead();
   }).catch(() => {});
-  try { await loadMsgs(); } catch (e) { if(request===S.rq)toast("Не удалось загрузить переписку"); }
+  try { await loadMsgs(); } catch (e) { if(request===S.rq){ if(S.owner) S.msgError=archiveLoadError(e); else toast("Не удалось загрузить переписку"); } }
   if(request!==S.rq)return;
   S.ld = false; paintChat(true);
 }
@@ -1819,7 +1862,7 @@ function getMedia(id, t, thumb) {
       for (let i = 0; i < 3; i++) {
         try {
           if (DEMO) { const r = await demo("media", { id }), blob = new Blob([decodeURIComponent(r.src.split(",")[1])], { type: "image/svg+xml" }); return { blob, kind: r.kind, url: URL.createObjectURL(blob) }; }
-          const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-init-data": tg.initData || new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || "" }, body: JSON.stringify({ action: "media", raw: true, id, ...(thumb ? { thumb: true } : {}), tz: -new Date().getTimezoneOffset() }) });
+          const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-init-data": launchInitData() }, body: JSON.stringify({ action: "media", raw: true, id, ...(thumb ? { thumb: true } : {}), tz: -new Date().getTimezoneOffset() }) });
           if (!r.ok) { const j = await r.json().catch(() => ({})); const e = new Error(j.error || r.status); e.fatal = [404, 413].includes(r.status); e.status = r.status; throw e; }
           const blob = await r.blob();
           return { blob, kind: r.headers.get("x-kind") || (blob.type.startsWith("video") ? "video" : blob.type.startsWith("audio") ? "audio" : "image"), url: URL.createObjectURL(blob) };
@@ -2206,21 +2249,33 @@ function loadChats(force=false){
 
 
 
-let bootId=0;
+let bootId=0, ownerLoadRun=0;
+function archiveLoadError(e) {
+  const m = String(e?.message || "");
+  if (m === "unauthorized" || m === "reauth") return "Закрой архив и открой заново кнопкой из Telegram: вход устарел.";
+  if (["forbidden","limited","banned","verify"].includes(m)) return "Нет доступа. Открой архив с аккаунта администратора бота.";
+  if (m === "rate_limited" || m === "429") return "Слишком много запросов. Подожди немного и повтори.";
+  if (m === "bad_owner" || m === "bad_request") return "Не удалось определить пользователя. Открой архив заново из его карточки.";
+  if (e?.name === "AbortError" || /timeout/i.test(m)) return "Сервер отвечает слишком долго. Нажми «Повторить».";
+  return "Не удалось получить данные. Переписки не удалены; попробуй снова.";
+}
 function startupError(msg){
   $("#app").innerHTML=`<div class="top"><h1>ZetGram</h1></div><div class="empty"><b>${esc(msg)}</b><button class="btn" style="margin-top:16px" data-a="retryapp">Повторить</button></div>`;
 }
 async function startApp(){
   const id=++bootId, own=new URLSearchParams(location.search).get("archive")==="1";
-  S.me=null; S.chats=null; S.owner=null; S.admin=false; S.arDeep=false; ++chatRun;flight=null;S.preview=false;meTry=0;
+  S.me=null; S.chats=null; S.owner=null; S.admin=false; S.arDeep=false; S.cerr=false; S.cerrMsg=""; S.msgError=""; ++ownerLoadRun; ++chatRun;flight=null;S.preview=false;meTry=0; document.body.classList.remove("ar-only");
   S.tab=own?"chats":"home";
-  if(DEMO && (readArchive()||own)){
-    startupError("Запусти архив кнопкой в личном чате с ботом. Для входа нужны данные Telegram.");return;
+  if (DEMO && (readArchive() || own)) {
+    $("#app").innerHTML = `<div class="top"><h1>Архив</h1></div><div class="mu sm" role="status">Проверяем вход в Telegram…</div>${sk(3)}`;
+    for (let i=0; i<20 && !syncLaunchAuth(); i++) { await sleep(250); if(id!==bootId)return; }
+    if (!syncLaunchAuth()) { startupError("Запусти архив кнопкой в личном чате с ботом. Для входа нужны данные Telegram.");return; }
   }
+  if(id!==bootId)return;
   render();
   for(let n=0;n<2;n++){
     try{
-      const data=await api("me",{fast:true},20000);
+      const data=await api("me",{fast:true},readArchive()?12000:20000);
       if(id!==bootId)return;
       if(!data?.user || !data?.stats)throw Error("invalid_response");
       S.me=data;
@@ -2382,8 +2437,16 @@ const A = {
   csw: async (d, el) => { const on = !el.classList.contains("on"); el.classList.toggle("on", on); hap(); if (PI[S.chat.id] && PI[S.chat.id].flags) PI[S.chat.id].flags[d.k] = on; try { await api("chat_set", { chat_id: +S.chat.id, [d.k]: on }); } catch (e) { el.classList.toggle("on", !on); toast("Не сохранилось"); } },
   reload: () => { if(S.owner)return A.owner({id:S.owner});S.chats = null; S.cerr = false; render(); loadChats(true); },
   uprof: d => userProfile(+d.id, d.n, d.u),
-  owner: async d => { unsheet(); ++chatRun;flight=null;S.preview=false; S.tab = "chats"; S.admin = false; S.owner = +d.id; S.q="";S.cf="all";S.capprox=false; S.cerr=false;S.chats = null; render(); try { const r = await api("admin_chats", { owner_id: S.owner });if(S.owner!==+d.id)return; S.capprox=!!r.approx; S.chats = r.chats || []; } catch (e) { if(S.owner!==+d.id)return;S.cerr=true;S.chats = []; } render(); },
-  ownback: () => { if (S.arDeep) { try { tg.close(); } catch (e) {} S.arDeep = false; document.body.classList.remove("ar-only"); } S.owner = null; S.chats = load("chats"); S.tab = "prof"; render(); },
+  owner: async d => {
+    const owner=Number(d.id); if(!Number.isSafeInteger(owner)||owner<=0||DEMO||!S.me?.user?.admin)return startupError("Нет доступа к архиву. Войди с аккаунта администратора.");
+    const run=++ownerLoadRun, live=()=>run===ownerLoadRun&&S.owner===owner;
+    unsheet(); ++chatRun;flight=null;S.preview=false; S.tab="chats";S.admin=false;S.owner=owner;S.q="";S.cf="all";S.capprox=false;S.cerr=false;S.cerrMsg="";S.chats=null;render();
+    try { const r=await api("admin_chats",{owner_id:owner});if(!live())return;if(!Array.isArray(r?.chats))throw new Error("invalid_response"); S.capprox=!!r.approx;S.chats=r.chats; }
+    catch(e){if(!live())return;S.cerr=true;S.cerrMsg=archiveLoadError(e);S.chats=[];}
+    if(live())render();
+  },
+  retryadminchat: () => { if(S.owner && S.chat)openChat(S.chat.id,S.chat.n); },
+  ownback: () => { ++ownerLoadRun; if (S.arDeep) { try { tg.close(); } catch (e) {} S.arDeep = false; document.body.classList.remove("ar-only"); } S.owner = null; S.chats = load("chats"); S.tab = "prof"; render(); },
   tog: async d => { const u = S.me.user; u[d.k] = !u[d.k]; render(); hap(); try { await api("settings", { [d.k]: u[d.k] }); save("me", S.me); } catch (e) { u[d.k] = !u[d.k]; render(); toast("Настройка не сохранилась"); } },
   theme: d => { localStorage.setItem("zg:theme", d.k); applyTheme(); render(); hap(); },
   exp: async () => { try { await api("export"); toast("Файл отправлен в чат с ботом"); hap("medium"); } catch (e) { toast("Не удалось собрать файл"); } },
